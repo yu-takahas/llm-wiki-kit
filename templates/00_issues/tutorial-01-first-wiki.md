@@ -55,9 +55,9 @@ Claude の応答が返らないローカルコマンド（`/add-dir` など）�
       → 確認が出たら `2. Yes, and remember this directory` を選びます（02 以降でも使うため）
       → 選んだあと Claude からの応答はありません。「終わった」と伝えると次に進みます
 
-- [ ] `/lw-research-doc` でテーマを調査する
+- [ ] `/lw-research` でテーマを調査する
       → web を調べ、結果を `10_raw/` にファイル 1 本として置きます
-      → テーマは「最近調べたのに忘れたこと」。思い付かなければ、この kit の元になった Karpathy の LLM Wiki を: `/lw-research-doc https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f`
+      → テーマは「最近調べたのに忘れたこと」。思い付かなければ、この kit の元になった Karpathy の LLM Wiki を: `/lw-research https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f`
 
 - [ ] `/lw-render` で調査結果を `30_wiki/` に wiki 化する
       → 書き始める前に、どこに何を作るかの提案が出て止まります。初回は `just render` と答えておまかせで構いません

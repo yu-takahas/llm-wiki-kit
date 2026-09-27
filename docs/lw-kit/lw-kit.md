@@ -4,7 +4,7 @@ tags: [llm-wiki-kit]
 sources:
   - conversation
 created: 2026-07-20
-updated: 2026-08-31
+updated: 2026-09-24
 ---
 
 # llm-wiki-kit
@@ -55,7 +55,7 @@ kit とワークスペースの関係（配布方式・更新の取り込み）�
 各 skill の個別設計書（ADR 相当）。設計書と実物の境界は [[lw-kit-アーキテクチャ設計]]「設計書の境界」が規定する。
 
 - [[lw-kit-スキル設計-lw-create-issue]] / [[lw-kit-スキル設計-lw-update-issue]] / [[lw-kit-スキル設計-lw-commit]] / [[lw-kit-スキル設計-lw-retro]] / [[lw-kit-スキル設計-lw-archive-weekly]]
-- [[lw-kit-スキル設計-lw-render]] / [[lw-kit-スキル設計-lw-lint]] / [[lw-kit-スキル設計-lw-research-doc]]
+- [[lw-kit-スキル設計-lw-render]] / [[lw-kit-スキル設計-lw-lint]] / [[lw-kit-スキル設計-lw-research]]
 - [[lw-kit-スキル設計-lw-doc-review]] / [[lw-kit-スキル設計-lw-fix-review]] / [[lw-kit-スキル設計-lw-code-review]]
 - [[lw-kit-スキル設計-lw-cmux-teams]] / [[lw-kit-スキル設計-lw-tdd]] / [[lw-kit-スキル設計-lw-sync]]
 

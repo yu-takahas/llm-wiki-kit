@@ -7,8 +7,9 @@ sources:
   - "[[探索・活用ジレンマ]]"
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/prompting-claude-opus-5
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices
+  - https://code.claude.com/docs/en/permissions
 created: 2026-02-11
-updated: 2026-09-23
+updated: 2026-09-28
 ---
 
 # Claude Code Skill の書き方
@@ -191,8 +192,20 @@ allowed-tools: ["Bash(gh:*)"]                                # GitHub CLI のみ
 1 行目で `Grep` / `Glob` だけに頼らない理由は「走査は find / grep を前提に書く」セクション。
 
 Bash はパターンで制限可能: `Bash(npm:*)` / `Bash(git commit:*)`。
-ただし `Bash(find:*)` は `-delete` / `-exec` も permit prompt なしで通すので、許可の範囲では絞れない。
-走査（`-name` 列挙 / パターン検索）にのみ使うと `SKILL.md` 本文に書いて制限する。
+パターンは最初の `*` より前を書いたとおりに照合する。
+
+サブコマンドより前に `*` を置いた形（`Bash(git -C * status *)` 等）は避ける。
+その `*` は `-c` のようなオプションにも一致し、git に任意のプログラムを実行させる形まで確認なしに通る（起動時にも警告が出る）。
+対象のリポジトリを `-C` で指す git は、パターンでは読み取り系に絞れないので許可に入れず、確認を関門にする。
+
+`Bash(find:*)` を許可しても、`-exec` / `-delete` を含む形は確認なしには通らない（許可のパターンがこの形を覆わない）。
+クォートしていない glob を `find` / `grep` に渡すと、glob が書き換え系のフラグに展開されうるので確認が出る。
+
+許可はコマンド単位で照合される。
+`;` / `&&` / `|` でつないだ形は、つないだ部分のすべてが許可に当たらないと確認が出る。
+`for` の繰り返しや `$(…)` の埋め込みは部分に分解されず、確認の側に倒れる。
+手順には「1 回の呼び出しに 1 コマンド」と、打つコマンドの形そのものを書く。
+形を示さないと、実行時にモデルがつないだ形を書いて確認が多発する。
 
 ## 走査は find / grep を前提に書く
 

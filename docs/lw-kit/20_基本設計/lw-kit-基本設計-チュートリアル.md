@@ -5,7 +5,7 @@ sources:
   - conversation
   - "[[lw-kit-要件定義-ペルソナ]]"
 created: 2026-07-20
-updated: 2026-09-04
+updated: 2026-09-26
 ---
 
 # llm-wiki-kit のチュートリアル
@@ -61,7 +61,7 @@ README が担当する前段（セットアップ）と、issue 4 本の本編�
 4 本の issue で段階的にスキルを獲得する。
 どの skill をどこで紹介するかが分割の基準になる。
 
-- issue 1: 調べて書く（`lw-research-doc` / `lw-render` / `lw-update-issue` / `lw-commit`。最小のワークフロー）
+- issue 1: 調べて書く（`lw-research` / `lw-render` / `lw-update-issue` / `lw-commit`。最小のワークフロー）
 - issue 2: レビューして直す（`lw-doc-review` / `lw-cmux-teams` / `lw-fix-review`。品質改善のサイクル）
 - issue 3: 自走（`lw-create-issue` / `lw-retro`。ガイドなしでやれるか試し、最後に全体を振り返る。`lw-tdd` / `lw-code-review` は名前だけ紹介）
 - issue 4: 週次メンテナンス（`lw-lint` / `lw-archive-weekly`。溜まってからやる方が学びがある）
@@ -116,7 +116,7 @@ issue 1 の research のテーマは「最近調べたのに忘れたこと」�
 - いま手元で動かしている仕組みの原典なので、なぜ調べるのかを説明しなくてよい
 - できる page が「この道具は何を実現しようとしているのか」になり、以降の step の理解に効く
 - 原典なので陳腐化しない。差し替えが要らない
-- 一次ソースが 1 つの URL に閉じているので、`/lw-research-doc` の URL モードで確実に取れる
+- 一次ソースが 1 つの URL に閉じているので、`/lw-research` の URL モードで確実に取れる
 
 URL は実物（`templates/00_issues/tutorial-01-first-wiki.md`）が持つ。
 

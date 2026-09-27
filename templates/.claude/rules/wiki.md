@@ -11,7 +11,7 @@ paths:
 llm-wiki の構造規約。
 `30_wiki/` と `40_project/` に共通するスキーマ・命名・リンク・本文制約を定める。
 `50_feedback/` も同じ frontmatter と命名に従うが、本文制約の対象外（観察の記録が主題なので、来歴と時系列を本文に持つ）。
-`10_raw/` は schema の対象外だが、raw から wiki を起こす作業でこの規約が要るのでロード対象に含める（末尾の「raw 側」セクション）。
+`10_raw/` は skill が出力する raw の frontmatter を除いて schema の対象外だが、raw から wiki を起こす作業でこの規約が要るのでロード対象に含める（末尾の「raw 側」セクション）。
 配置場所固有の規約は `wiki-style.md`（`30_wiki/`）と `project.md`（`40_project/`）を参照。
 
 ## frontmatter（wiki 側）
@@ -35,6 +35,7 @@ updated: YYYY-MM-DD
 - `10_raw/<file>` — raw 側のパス
 - `"[[<page-title>]]"` — wiki 内 page 参照（YAML で `[[` は配列開始と衝突するため引用符必須）
 - `<URL>` — live URL
+- `<ローカルパス>` — ローカルリポジトリのパス（raw のみ。読んだ時点の版は `sources:` でなく別のキーに持つ）
 - `conversation` — リテラル
 
 参照元がない場合（メタ・雛形）は `sources: []`。
@@ -123,5 +124,7 @@ wiki page は永続的な知識を保持する。
 
 ## raw 側（`10_raw/`）
 
-frontmatter なし。
-ファイル名そのまま（Web Clipper 等で frontmatter が既に付いていれば保持、削らない）。
+手で置く raw は frontmatter を問わない（Web Clipper 等で既に付いていれば保持し、削らない）。
+skill が出力する raw は「frontmatter（wiki 側）」セクションに合わせる。
+wiki / project へ移す時に frontmatter を書き直さずに済むため。
+ファイル名はそのまま。

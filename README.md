@@ -118,7 +118,7 @@ Obsidian があれば `[[link]]` を GUI で辿れます。
 
 **ナレッジ蓄積** — 外部の情報を調べて wiki にする
 
-- `/lw-research-doc` — URL やキーワードから素材を `10_raw/` に集める
+- `/lw-research` — URL・キーワード・ローカルリポジトリから素材を `10_raw/` に集める
 - `/lw-render` — 素材を読んで `30_wiki/` や `40_project/` の page に書き起こす
 - `/lw-doc-review` — 書いた page をチェックして指摘を出す（修正は行わない）
 - `/lw-fix-review` — 指摘を見て、直すものを反映する
