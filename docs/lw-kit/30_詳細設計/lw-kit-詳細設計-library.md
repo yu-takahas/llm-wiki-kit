@@ -4,13 +4,13 @@ tags: [llm-wiki-kit, library, synthesis]
 sources:
   - conversation
 created: 2026-06-01
-updated: 2026-08-31
+updated: 2026-10-02
 ---
 
 # llm-wiki-kit の library 設計
 
 `20_library/` の蔵書管理設計。
-PDF 蔵書の目次 wiki + 目録という構成にした理由を持つ。
+PDF 蔵書の目次 wiki + 目録という構成にした理由と、EPUB を併置する理由を持つ。
 
 **本ページは決定根拠のみを持つ。**
 `20_library/` の書き方と手順は `templates/.claude/rules/library.md` が正本で、本ページに写さない。
@@ -27,6 +27,19 @@ PDF 蔵書の目次 wiki + 目録という構成にした理由を持つ。
 ## PDF を git に入れない理由
 
 [[lw-kit-基本設計-ディレクトリ構成]]「ワークスペース用 `.gitignore` が PDF を除外する理由」が持つ。
+
+## EPUB を併置する理由
+
+蔵書は、人が読むためだけでなく、Claude に読ませて考えを引き出すためにも使う。
+その用途では EPUB の方がテキストとして渡しやすい。
+
+- 電子書籍の PDF は、フォントの埋め込み方によってテキストの抽出が文字化けする（実測で 1 冊が全ページ化けた）。化けると画像として読むしかなく、context を大量に使う
+- EPUB は節ごとの HTML なので、本文がそのまま取れ、必要な節だけを渡せる
+
+PDF を置き換えずに併置するのは、EPUB がページ番号を持たないため。
+目次 wiki のページ番号と PDF ビューアでのジャンプは、PDF が無いと成り立たない。
+
+EPUB の所在を本文でなく frontmatter に持たせるのは、PDF の所在を `source` に持たせているのと揃えるため。
 
 ## ページ番号の併記を任意にした理由
 

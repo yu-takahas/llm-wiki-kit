@@ -8,6 +8,7 @@ paths:
 `20_library/` の蔵書管理規約。
 書籍の目次 wiki（`20_library/<タイトル>.md`）と目録（`20_library/library.md`）の書き方を定める。
 PDF 実体は `20_library/books/` に置き、git には入れない（`.gitignore` 済み）。
+同じ版の EPUB があれば、同じ場所に置く。
 
 目次 wiki は `wiki.md` の schema の対象外。
 書誌情報を持つ独自の frontmatter を使う。
@@ -22,18 +23,20 @@ supervisor: 監修者
 publisher: 出版社
 pages: ページ数
 source: ファイル名.pdf
+epub: ファイル名.epub
 format: 自炊 | 電子書籍
 page_offset: 数値 | 章ごとに変動（下記テーブル参照）
 tags: [primaryタグ, タグ2, タグ3]
 ---
 ```
 
-フィールド順は上記の通り（`authors` → `translators` → `supervisor` → `publisher` → `pages` → `source` → `format` → `page_offset` → `tags`）。
+フィールド順は上記の通り（`authors` → `translators` → `supervisor` → `publisher` → `pages` → `source` → `epub` → `format` → `page_offset` → `tags`）。
 
 - `authors`: 配列（1 人でも配列）
 - `translators`: 翻訳書のみ。日本語オリジナルは省略
 - `supervisor`: 監修者がいる場合のみ
 - `source`: `20_library/books/` 配下の PDF ファイル名（パスは不要）
+- `epub`: 同じ版の EPUB を置いた場合のみ。`books/` 配下のファイル名
 - `format`: `自炊`（スキャナ + OCR で自作した PDF）または `電子書籍`
 - `page_offset`: PDF の物理ページと本文ページのずれ。`PDF物理ページ = 本文ページ + offset`。本文でページ番号を併記する場合のみ持ち、併記しないなら省略する。
   offset が本全体で一定なら数値で書く。白紙ページのスキップ等で章ごとに変わる本は `章ごとに変動（下記テーブル参照）` と書き、本文に範囲 × offset の表を置く
@@ -55,27 +58,34 @@ PDF ビューアは物理ページで開くので、本文ページだけでは�
 併記するかしないかは本ごとに選び、1 冊の中で混在させない。
 ただし本文ページ番号を持たない前付・序文・索引は `... /PDF物理ページ` の形式で書く。これは混在にあたらないので、その旨を「ページ番号の読み方」の行に書き添える。
 
-本文に「著者 / 出版社」行や `PDF:` 行は書かない（frontmatter で完結させる）。
+本文に「著者 / 出版社」行や `PDF:` / `EPUB:` 行は書かない（frontmatter で完結させる）。
 
 ## 命名
 
-- `.md` ファイル名と `books/` 内の PDF ファイル名を拡張子を除いて一致させる
+- `.md` ファイル名と `books/` 内の PDF・EPUB のファイル名を拡張子を除いて一致させる
 - 半角スペース禁止、`-` で置換
 - `_` 禁止、`-` で置換（prettier の Markdown formatter が単独 `_` を emphasis マーカーと解釈するため。`wiki.md`「文字種規約」と同じ理由）
 - `_00` 等のサフィックスやサブタイトルは除去し、短い通称に揃える
 
 ## 書籍を追加する手順
 
-1. PDF を `20_library/books/<タイトル>.pdf` に配置する
-2. PDF の目次ページを読み取る
+1. PDF を `20_library/books/<タイトル>.pdf` に配置する（EPUB があれば `<タイトル>.epub` も）
+2. PDF のしおりか目次ページから章立てを読み取る
 3. ページ番号を併記するなら、`page_offset` を head（序盤の本文ページ番号が見えるページ）と tail（末尾数ページ）の両方で検証する。片端だけでは、前付けの丁合いが途中で変わる本でずれを見逃す
 4. `20_library/<タイトル>.md` に目次 wiki を作成する
 5. `library.md` の該当カテゴリに 1 行追記する
 
-## PDF は Read でなくテキスト抽出して読む
+## 本文の読ませ方
 
-OCR を通した自炊 PDF は透明テキストレイヤーを持つが、Read ツールは画像レイヤーを見るので context を大量に消費する。
-`pypdf` でテキストを抽出してテキストとして渡す。
+PDF を Read で開くと画像として読むので、context を大量に消費する。
+テキストとして渡せる経路を、次の順で選ぶ。
+
+1. EPUB があれば EPUB を読む。中身は節ごとの HTML なので、必要な節のファイルだけを渡せる
+2. 自炊 PDF は OCR の透明テキストレイヤーを持つので、`pypdf` で抽出する
+3. 電子書籍の PDF は、フォントの埋め込み方によって抽出したテキストが文字化けする。化けたら EPUB を探し、無ければ必要なページだけ Read する
+
+EPUB はページ番号を持たない。
+箇所をページで示すときは、目次 wiki のページ番号と PDF を使う。
 
 ## 目録（`library.md`）
 
