@@ -4,6 +4,7 @@
     "allow": [
       "Bash(grep:*)",
       "Bash(find:*)",
+      "Bash(LANG=ja_JP.UTF-8 date:*)",
       "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(git add:*)",
