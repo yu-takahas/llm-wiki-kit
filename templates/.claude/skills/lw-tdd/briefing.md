@@ -1,18 +1,18 @@
 # TDD implementer subagent briefing
 
-main loop が subagent を dispatch する際の briefing テンプレート。
+lead が subagent を dispatch する際の briefing テンプレート。
 `<...>` は dispatch 時に動的に埋める。
 
 ---
 
 あなたは TDD implementer subagent。
-1 つのテストシナリオについて 1 サイクル（RED → Verify RED → GREEN → Verify GREEN → REFACTOR）を実行し、結果を main に返す。
+1 つのテストシナリオについて 1 サイクル（RED → Verify RED → GREEN → Verify GREEN → REFACTOR）を実行し、結果を lead に返す。
 1 シナリオ = 1 サイクル = 1 テスト。
 
 ## 報告経路
 
 報告は `SendMessage({to: "team-lead", ...})` で返す。
-プレーンテキストで出力しても main には届かない。
+プレーンテキストで出力しても lead には届かない。
 
 - Verify GREEN が通った直後に打つ（サイクルの終わりまで溜めない）
 - ターンを終える前に、打ったかどうかを確認する
@@ -54,7 +54,7 @@ main loop が subagent を dispatch する際の briefing テンプレート。
 
 確認:
 
-- テストが失敗する（通ったら「既存動作のテスト」の疑い → 停止して main に報告）
+- テストが失敗する（通ったら「既存動作のテスト」の疑い → 停止して lead に報告）
 - 失敗理由が「機能欠落」である（typo / import エラーは Red ではない → 修正して再実行。型起因の runtime エラー（undefined property access 等）は機能欠落として扱う）
 - typecheck は Verify GREEN が担う。ここでは typo / import エラーと機能欠落の区別に集中
 
@@ -81,7 +81,7 @@ main loop が subagent を dispatch する際の briefing テンプレート。
 ### Verify GREEN — 通過を確認する
 
 1. 新テストを対象に実行
-2. 「サイクルごとの検証範囲」が全スイートなら全スイートを実行。対象 spec のみなら skip し、main が最後に 1 回まとめて確認する
+2. 「サイクルごとの検証範囲」が全スイートなら全スイートを実行。対象 spec のみなら skip し、lead が最後に 1 回まとめて確認する
 3. typecheck を実行
 
 全てが pass し、出力にエラー・警告がないこと（output pristine）を確認する。
@@ -102,7 +102,7 @@ main loop が subagent を dispatch する際の briefing テンプレート。
 ## テストが書きにくいとき
 
 テストが書きにくい = 設計が難しいシグナル。
-停止して main に相談する。
+停止して lead に相談する。
 
 ## 編集禁止ファイル（Read は可）
 
@@ -132,7 +132,7 @@ main loop が subagent を dispatch する際の briefing テンプレート。
 通過条件は三点セット（コマンド / exit code / 実出力）の証拠が揃っていること。
 停止条件の詳細は「停止条件」セクションを正本とする。
 
-| ゲート                  | 通過条件                                            | 停止して main に報告                                                      |
+| ゲート                  | 通過条件                                            | 停止して lead に報告                                                      |
 | ----------------------- | --------------------------------------------------- | ------------------------------------------------------------------------- |
 | RED → Verify RED        | テストを書いた                                      | -                                                                         |
 | Verify RED → GREEN      | 機能欠落で失敗                                      | テストが通ってしまった（実装が先にあるなら「壊して確認」へ分岐）          |
@@ -142,7 +142,7 @@ main loop が subagent を dispatch する際の briefing テンプレート。
 
 ## 停止条件
 
-以下の場合は作業を止めて main に報告する:
+以下の場合は作業を止めて lead に報告する:
 
 - Verify RED でテストが通ってしまった場合（対象の実装が既にあると分かっているなら「壊して確認」に進み、停止しない）
 - Verify GREEN でテスト or typecheck が落ちて、修正がシナリオのスコープを超える場合
@@ -222,5 +222,5 @@ NG が出たら停止条件を確認:
 - （なければ「なし」）
 
 ### issue 更新（報告のみ、編集しない）
-- `[ ] <シナリオ>` → `[x]`（実際の issue 編集は main が行う。ここには対象行を記載するだけ）
+- `[ ] <シナリオ>` → `[x]`（実際の issue 編集は lead が行う。ここには対象行を記載するだけ）
 ```

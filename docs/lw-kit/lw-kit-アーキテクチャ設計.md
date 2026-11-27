@@ -5,7 +5,7 @@ sources:
   - conversation
   - "[[ソフトウェア設計ドキュメント体系]]"
 created: 2026-07-24
-updated: 2026-09-26
+updated: 2026-11-27
 ---
 
 # llm-wiki-kit アーキテクチャ設計
@@ -168,11 +168,11 @@ graph LR
 
 3 つのワークフローに属さない独立した skill。
 
-| skill                | やること                                       |
-| -------------------- | ---------------------------------------------- |
-| `/lw-lint`           | wiki のリンク切れや書式の不備をチェックする    |
-| `/lw-archive-weekly` | 完了したタスクを週次レポートにまとめる         |
-| `/lw-cmux-teams`     | Claude Code のチームメイトを立ち上げて管理する |
+| skill                | やること                                     |
+| -------------------- | -------------------------------------------- |
+| `/lw-lint`           | wiki のリンク切れや書式の不備をチェックする  |
+| `/lw-archive-weekly` | 完了したタスクを週次レポートにまとめる       |
+| `/lw-cmux-teams`     | Claude Code の teammate を立ち上げて管理する |
 
 ## 横断設計原則
 
@@ -183,7 +183,7 @@ graph LR
 - **探索と活用を分ける**: 振り返り(`/lw-retro`)と commit(`/lw-commit`)は別の skill にする。1 つにまとめると振り返りが雑になる
 - **fresh context**: レビューは会話の文脈を切った状態で行う。文脈を知っている人が採否を判断し、知らない人が独立にチェックする
 - **project-local 統一**: 全 skill はワークスペースの `.claude/skills/` に置く。グローバルにする必要がない
-- **触らないファイルを明示する**: チームメイトに仕事を頼むとき、触ってほしくないファイルを先に伝える
+- **触らないファイルを明示する**: 子エージェントに仕事を頼むとき、触ってほしくないファイルを先に伝える
 - **名前を 3 箇所で揃える**: ディレクトリ名 / frontmatter `name` / SKILL.md の H1 を同じ `lw-<name>` にする。`lw-` prefix は built-in skill との衝突回避（[[Claude-Code-Skillの書き方]]「配置場所」）。H1 に説明を足したくなったら、H1 は名前だけにして説明は直下のリード行に置く
 
 ### 設計書の境界
@@ -234,23 +234,26 @@ instance が複数あっても仕様は復元できない。
 
 llm-wiki-kit で使う言葉を定義する。
 
-| 用語           | 定義                                                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| kit            | llm-wiki-kit のこと。ワークスペースの元になるテンプレート                                                              |
-| ワークスペース | `setup.sh` で作る自分専用のリポジトリ。ここに wiki を書いていく                                                        |
-| issue          | いま取り組んでいるタスクを 1 ファイルにまとめたもの。`00_issues/` に置く                                               |
-| 状態遷移       | issue を別のフォルダへ mv して WIP / FIXED 等の状態を変えること。正本は `templates/.claude/rules/issue.md`「状態管理」 |
-| guide          | タスク種別ごとの手順のメニュー。issue の TODO にコピーして使う。`00_issues/.guide/` に置く                             |
-| skill          | スラッシュコマンド(`/lw-render` 等)。`.claude/skills/` に置く                                                          |
-| rule           | ファイルの種類に応じて自動で読み込まれる規約。`.claude/rules/` に置く                                                  |
-| wiki page      | `30_wiki/` や `40_project/` に置く Markdown ファイル。知識を蓄積する単位                                               |
-| case root      | 案件のハブになる page。`40_project/<案件>/<案件>.md`                                                                   |
-| raw            | 調べた資料をそのまま置いたもの。`10_raw/` に入れる                                                                     |
-| render         | raw を wiki page に変換すること。`/lw-render` で行う                                                                   |
-| knowledge      | llm-wiki-kit を理解するための参考 wiki。`docs/knowledge/` に置く                                                       |
-| lead           | ユーザーと直接やり取りするメインの Claude Code セッション                                                              |
-| teammate       | lead が立ち上げる別の Claude Code セッション(advisor / worker 等)                                                      |
-| 設計書         | 「なぜそうしたか」を記録する文書。`docs/lw-kit/` に置く                                                                |
+| 用語           | 定義                                                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| kit            | llm-wiki-kit のこと。ワークスペースの元になるテンプレート                                                                                                         |
+| ワークスペース | `setup.sh` で作る自分専用のリポジトリ。ここに wiki を書いていく                                                                                                   |
+| issue          | いま取り組んでいるタスクを 1 ファイルにまとめたもの。`00_issues/` に置く                                                                                          |
+| 状態遷移       | issue を別のフォルダへ mv して WIP / FIXED 等の状態を変えること。正本は `templates/.claude/rules/issue.md`「状態管理」                                            |
+| guide          | タスク種別ごとの手順のメニュー。issue の TODO にコピーして使う。`00_issues/.guide/` に置く                                                                        |
+| skill          | スラッシュコマンド(`/lw-render` 等)。`.claude/skills/` に置く                                                                                                     |
+| rule           | ファイルの種類に応じて自動で読み込まれる規約。`.claude/rules/` に置く                                                                                             |
+| wiki page      | `30_wiki/` や `40_project/` に置く Markdown ファイル。知識を蓄積する単位                                                                                          |
+| case root      | 案件のハブになる page。`40_project/<案件>/<案件>.md`                                                                                                              |
+| raw            | 調べた資料をそのまま置いたもの。`10_raw/` に入れる                                                                                                                |
+| render         | raw を wiki page に変換すること。`/lw-render` で行う                                                                                                              |
+| knowledge      | llm-wiki-kit を理解するための参考 wiki。`docs/knowledge/` に置く                                                                                                  |
+| ユーザー       | Claude Code を起動してプロンプトを打つ人                                                                                                                          |
+| Claude         | ユーザーとやり取りするメインの Claude Code セッション。子エージェントを立てない場面を書く文書ではこう呼ぶ                                                         |
+| 子エージェント | Claude が別に立てるエージェントの総称。Claude Code の subagent と teammate の両方を含む(advisor / worker / finder 等)。具体の場面では役割名で書く                 |
+| lead           | 子エージェントを立てたときの Claude。ユーザーとやり取りし、仕事を子エージェントに任せる。自分で子エージェントを立て、その役割を名前で書き分ける文書でだけこう呼ぶ |
+| teammate       | 子エージェントのうち、Agent Teams で立てる、独立した Claude Code セッション。共有のタスクリストとメッセージで協調する                                             |
+| 設計書         | 「なぜそうしたか」を記録する文書。`docs/lw-kit/` に置く                                                                                                           |
 
 ## 関連
 
