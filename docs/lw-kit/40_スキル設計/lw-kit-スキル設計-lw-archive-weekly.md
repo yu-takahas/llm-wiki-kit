@@ -4,7 +4,7 @@ tags: [llm-wiki-kit, lw-archive-weekly, skill-design, タスク管理, 週次ア
 sources:
   - conversation
 created: 2026-02-15
-updated: 2026-08-31
+updated: 2026-11-27
 ---
 
 # llm-wiki-kit の lw-archive-weekly skill 設計
@@ -38,7 +38,7 @@ sprint review のソース(`2_done.md` / `1_issues.md` / `0_icebox.md`)と出力
 
 `disable-model-invocation: true`。
 アーカイブは盤面をリセットする副作用の大きい操作。
-週次の区切りで lead が明示的に起動する。
+週次の区切りでユーザーが明示的に起動する。
 
 ## 許可ツール
 
@@ -69,7 +69,7 @@ issue の `.90_fixed/` 保持(issue tracker 代替)とは別軸で、盤面は�
 
 ### sprint review としての FIXED クリア
 
-FIXED セクションを週次クリア対象にした理由: lead が scrum モデル（1 sprint = 1 week）を採用し、盤面を毎週リセットする運用を選択。
+FIXED セクションを週次クリア対象にした理由: ユーザーが scrum モデル（1 sprint = 1 week）を採用し、盤面を毎週リセットする運用を選択。
 `.90_fixed/` にファイルとして保持する（issue tracker 代替）のは別軸の仕組みで、`2_done.md` の FIXED 一覧はスプリント単位の成果記録として weekly に退避する。
 
 ## エラーハンドリング

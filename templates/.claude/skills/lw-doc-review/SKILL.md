@@ -1,7 +1,7 @@
 ---
 name: lw-doc-review
 effort: high
-description: 文書を層別 finder の並列レビューで指摘ファイルにする skill。指摘のみで修正しない（修正は /lw-fix-review）。lead 発火。
+description: 文書を層別 finder の並列レビューで指摘ファイルにする skill。指摘のみで修正しない（修正は /lw-fix-review）。ユーザーが起動する。
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Agent, Glob, "Bash(find:*)", "Bash(mkdir -p /tmp/lw-review/*)", "Bash(ls /tmp/lw-review/*)", "Bash(date:*)", "Bash(grep:*)"]
 argument-hint: "<ファイルパスまたは自然言語> [--quick|--full|--profile=<種別>]"
@@ -110,7 +110,7 @@ walk-up でもルーターでも見つからなければ宣言なしで続行（
 | design                                          | 設計書       |
 | concept / entity / source / synthesis / project | wiki         |
 
-4. ユーザーに聞く。選択肢に「(c) この対応を宣言に保存して次回から自動判定」を同梱。lead が (c) を選べば宣言に Edit で追記する
+4. ユーザーに聞く。選択肢に「(c) この対応を宣言に保存して次回から自動判定」を同梱。ユーザーが (c) を選べば宣言に Edit で追記する
 
 定義済みプロファイルは `50_feedback/feedback-プロファイル-*.md` の実在ファイルが正本（種別を SKILL.md 側に列挙しない）。
 プロファイルは宣言ファイル側で自由に追加定義でき、SKILL.md は判定ロジックのみ持つ。
@@ -280,7 +280,7 @@ date '+%Y%m%d-%H%M'
 - 通例レポート: 全文表示（欠落は畳むと「何が無いか」が伝わらない）
 
 宣言メタ指摘があればサマリーに含める。
-サマリーの末尾に指摘ファイルのパスを出す。修正に進むかは lead が決める。
+サマリーの末尾に指摘ファイルのパスを出す。修正に進むかはユーザーが決める。
 
 ## finder プロンプトテンプレート
 

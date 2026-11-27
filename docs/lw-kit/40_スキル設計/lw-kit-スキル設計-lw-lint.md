@@ -10,7 +10,7 @@ sources:
   - "[[Claude-Code-Skillの書き方]]"
   - conversation
 created: 2026-07-01
-updated: 2026-09-23
+updated: 2026-11-27
 ---
 
 # llm-wiki-kit の lint skill 設計
@@ -82,7 +82,7 @@ graph LR
 根拠:
 
 - lint は全 page を走査する操作で、意図しないタイミングで走ると context を大量消費する
-- lead が「今 lint したい」と判断したときだけ実行するのが適切
+- ユーザーが「今 lint したい」と判断したときだけ実行するのが適切
 - [[wiki-skills]] の「Run after every 5-10 ingests」は運用ガイドとして SKILL.md に記載、自動起動とは別
 
 ## 実行タイミング
@@ -99,14 +99,14 @@ worktree 並行作業の merge 後も有効（レーン A で rename・レーン
 
 Read / Glob / Grep / Write + scoped Bash(`find` / `awk` / `sort` / `comm` / `wc` / `grep` / `date`)。
 `Glob` / `Grep` は native build のツール一覧に無いので、実際の走査は scoped Bash 側が担う（[[Claude-Code-Skillの書き方]]「走査は find / grep を前提に書く」セクション）。
-Edit は持たない理由: lint は読み取り専用で修正しない(修正は lead 判断)。
+Edit は持たない理由: lint は読み取り専用で修正しない(修正はユーザーの判断)。
 Write は `/tmp/` へのレポート出力のみ。
 具体的なリストと用途は SKILL.md を参照。
 
 ## 検出項目
 
 検出項目は severity で 3 段に分ける。
-error は修正しないと参照が解決しないもの、warn は発見可能性が落ちるもの、info は機械判定できず lead の解釈が要るもの。
+error は修正しないと参照が解決しないもの、warn は発見可能性が落ちるもの、info は機械判定できずユーザーの解釈が要るもの。
 以下は各項目の設計判断(なぜこの項目を入れたか / なぜこの severity か)。
 
 ### error(修正必須)
@@ -157,16 +157,16 @@ grep ベースの検出には false positive 3 類型がある(部分文字列�
 - lint レポートは再実行すれば再生成できる情報
 - [[wiki-skills]] / [[claude-obsidian]] は `wiki/pages/` にレポートを永続化するが、レポート自体が orphan page になりやすい
 - [[karpathy-wiki]] の JSONL 方式は構造化ログとして有用だが、llm-wiki-kit の頻度(月 1-2 回程度)では保守コストが上回る
-- `/tmp/` なら lead が必要なら手動で保存、不要ならそのまま消える
+- `/tmp/` ならユーザーが必要なら手動で保存、不要ならそのまま消える
 
 ## 修正方針
 
-レポートのみ提示し、修正は lead 判断。
+レポートのみ提示し、修正はユーザーの判断。
 lint skill 自身はファイルを編集しない（Write は `/tmp/` へのレポート出力のみ）。
 
 理由:
 
-- orphan page の削除 / contradictions の解消 / stale claims の更新はいずれも lead の判断が必要
+- orphan page の削除 / contradictions の解消 / stale claims の更新はいずれもユーザーの判断が必要
 - broken link の修正も per-entity で対応が分かれる（plain text 化 / code span 化 / alias 書き換え / 新規 entity 作成）
 
 `index.md` 未掲載（検出項目 6）も自動修正しない。
@@ -189,7 +189,7 @@ orphan / stale claims / index 未掲載 / ファイル名規約 / missing cross-
 
 - path 参照の broken 検出: 本文中の code span 内 path 文字列（wiki link ではない）の存在確認。`mv` / `rmdir` 後に解決しなくなった参照の検出に有用だがスコープが広い
 - rename 検出の自動化: `git log --diff-filter=R` で rename を取得し、旧名 link を新名に置換提案。有用だが `git log` が遅い
-- missing concept pages: 同じ `[[link]]` が一定回数以上出現するが page なし（閾値は [[wiki-skills]] 準拠）。llm-wiki-kit では entity 作成判断が lead に属するため初版では省略
+- missing concept pages: 同じ `[[link]]` が一定回数以上出現するが page なし（閾値は [[wiki-skills]] 準拠）。llm-wiki-kit では entity 作成判断がユーザーに属するため初版では省略
 - empty sections: 見出しの下に内容がない。[[claude-obsidian]] にある検出項目
 - tag 一貫性チェック: [[karpathy-wiki]] の `wiki-lint-tags.py` 参考。llm-wiki-kit では `tags` の体系がまだ固まっていないため保留
 

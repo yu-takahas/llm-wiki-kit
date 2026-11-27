@@ -7,13 +7,13 @@ sources:
   - "[[lw-kit-詳細設計-CLAUDE.md]]"
   - conversation
 created: 2026-05-25
-updated: 2026-09-04
+updated: 2026-11-27
 ---
 
 # llm-wiki-kit の commit skill 設計
 
 `/lw-commit` skill の設計書。
-commit という lead 発火の区切りに「issue 最新化 + 状態遷移 + 記録 + add + commit」を一括で実行する、畳む（活用）に専念する skill。
+commit というユーザーが起動する区切りに「issue 最新化 + 状態遷移 + 記録 + add + commit」を一括で実行する、畳む（活用）に専念する skill。
 現状の `commit plz` を 1 語に畳んだもの。束ねる範囲は SKILL.md の `description` が正本。
 観察の掘り起こしと反映の実行（page / memory への書き込み）は探索の所作として [[lw-kit-スキル設計-lw-retro]]（`/lw-retro`）が持つ。
 何を反映すべきかを見つける探索と、畳む活用（commit）を分ける（探索・活用の分離、[[探索・活用ジレンマ]]）。
@@ -44,7 +44,7 @@ graph LR
 | `/lw-commit` | コミット（動作そのまま） | 採用。`commit plz` の直接の置き換え、何が起きるか名前で分かる                              |
 | `/seal`      | 封をする（世界観案）     | 不採用。llm-wiki-kit の雨 / 制作工程の世界観には合うが「commit」より動作が一段わかりにくい |
 
-[[lw-kit-スキル設計-lw-render]] の `/lw-render` は世界観名（wiki で絵を完成させる比喩）を採ったので命名方針が不揃いになるが、commit は副作用が重く lead が「いま何が起きるか」を取り違えると事故るため、世界観の統一より直感性を優先する。
+[[lw-kit-スキル設計-lw-render]] の `/lw-render` は世界観名（wiki で絵を完成させる比喩）を採ったので命名方針が不揃いになるが、commit は副作用が重くユーザーが「いま何が起きるか」を取り違えると事故るため、世界観の統一より直感性を優先する。
 
 ## skill 配置
 
@@ -70,7 +70,7 @@ global 化しない理由: 手順の中身が llm-wiki-kit 固有規約に密結
 根拠:
 
 - commit は副作用が極めて大きい（複数ファイルの Edit + `git add` + `git commit`）
-- 「commit は作業完了で lead 判断を委ねる」が大前提（`50_feedback/feedback-観察-作業スタイル.md`（ワークスペース側） の観察）。自動起動すると lead 判断の区切りを skill が奪う
+- 「commit は作業完了でユーザーの判断を委ねる」が大前提（`50_feedback/feedback-観察-作業スタイル.md`（ワークスペース側） の観察）。自動起動するとユーザーの判断の区切りを skill が奪う
 - `/lw-commit` を叩く = 今の `commit plz` の置き換え、という運用に限定すれば自動 commit を避ける運用と完全整合
 - 先例: 同じく副作用の大きい [[lw-kit-スキル設計-lw-fix-review]] / `/lw-render` も `disable-model-invocation: true`
 
@@ -133,7 +133,7 @@ commit 関連の記述は、規約と実行の実物 4 つと、その why を�
 | `~/.claude/CLAUDE.md`（kit の配布対象外）                                           | git 運用（add と commit を別呼び出し、`&&` 禁止 = permit gate）/ メッセージの書き方（Conventional Commits 風 / 本文日本語） | 利用者個人の普遍ルール | —                                |
 | `.claude/CLAUDE.md` Git 節                                                          | `type(project)` 形式 / type 一覧 / project 決定ルール（主旨優先）                                                           | llm-wiki-kit 固有規約  | [[lw-kit-詳細設計-CLAUDE.md]]    |
 | `lefthook.yml`                                                                      | pre-commit: format（`prettier --write` + `git add`）/ lint:md（`markdownlint-cli2`）                                        | 実行コマンドの実体     | [[lw-kit-詳細設計-Markdown環境]] |
-| `50_feedback/feedback-観察-作業スタイル.md`（利用側で蓄積する観察台帳。配布版は空） | commit type 好み / add・commit 別コマンド / 「commit は作業完了で lead 判断を委ねる」                                       | 観察データ             | —                                |
+| `50_feedback/feedback-観察-作業スタイル.md`（利用側で蓄積する観察台帳。配布版は空） | commit type 好み / add・commit 別コマンド / 「commit は作業完了でユーザーの判断を委ねる」                                   | 観察データ             | —                                |
 
 why 列が指す設計書 2 本は規約そのものを持たない。
 [[lw-kit-詳細設計-CLAUDE.md]] は type 選好・project 命名の根拠を、[[lw-kit-詳細設計-Markdown環境]] は hook を pre-commit のみ 2 ジョブにした判断を持つ。
@@ -196,8 +196,8 @@ SKILL.md 側の対応は「message に手書きしない」。
 両 skill とも `disable-model-invocation: true` で互いに起動できないという構造的制約があり、手順を手に入れる経路が読む以外に無い。
 網羅リストではなく機能上必須の単一参照なので、外すと skill が動かなくなる。
 
-以前は「手順が context に無ければ lead に依頼して止まる」形だった。
-止めるのをやめたのは、既定の運用（`/lw-update-issue` → `/lw-commit`）では手順が context にある一方、`/lw-commit` を単独で起動した時だけ止まる形になっていて、lead 側から見ると同じ操作が起動順で通ったり止まったりするため。
+以前は「手順が context に無ければユーザーに依頼して止まる」形だった。
+止めるのをやめたのは、既定の運用（`/lw-update-issue` → `/lw-commit`）では手順が context にある一方、`/lw-commit` を単独で起動した時だけ止まる形になっていて、ユーザー側から見ると同じ操作が起動順で通ったり止まったりするため。
 
 ### 反映の実行を `/lw-retro` に一本化した
 
@@ -206,7 +206,7 @@ SKILL.md 側の対応は「message に手書きしない」。
 commit フローは畳む動作だけを持つ。
 
 副作用として、`/lw-retro` を回さない回は反映が走らない。
-反映するかどうかの判断は lead が `/lw-retro` を起動するかどうかで表す。
+反映するかどうかの判断はユーザーが `/lw-retro` を起動するかどうかで表す。
 commit の側から反映を促す仕組みは置かない（促すと、探索の所作が活用フローに引き戻されて exploration collapse が再発する）。
 
 ステップ 1 が issue を更新することはこれと衝突しない。
@@ -247,7 +247,7 @@ mv を `/lw-commit` を通さず手動で commit した場合、未 commit の�
 
 報告は skill 全体の完了報告 1 回に寄せ、個別ステップの「該当なし」は出さない。
 
-- lead が skip を検出できる可視性は完了報告が担う
+- ユーザーが skip を検出できる可視性は完了報告が担う
 - 手順を駆動するのは Process がステップを列挙している構造であって、個別報告ではない（個別の「該当なし」は自己申告で、見た証拠にならない）
 - 暗黙完了しない原則は維持する（[[lw-kit-スキル設計-lw-fix-review]] の「採用 0 件もサマリーを出す」と同じサマリー 1 回型で、構造が揃う）
 
@@ -268,29 +268,29 @@ commit 実行時に hook が走り、それが唯一の検査点になる。
 
 ### 先叩きと差分確認 gate を撤回した
 
-以前は commit の前に同じ検査を `npm run format:fix` / `npm run lint:md` で先に走らせ（先叩き）、そこで出た整形差分を独立ステップの gate で lead に見せて待つ設計だった。
+以前は commit の前に同じ検査を `npm run format:fix` / `npm run lint:md` で先に走らせ（先叩き）、そこで出た整形差分を独立ステップの gate でユーザーに見せて待つ設計だった。
 どちらも撤回した。
 理由は 2 つ。
 
 - 先叩きは pre-commit hook と同じ検査を二度走らせる構造で、権威は常に hook 側にあった
-- 差分確認 gate の目的（整形差分を commit 前に lead が見る）が実運用で果たされていない。lead は差分確認を行わなくなっており、gate は待ち時間だけを生んでいた
+- 差分確認 gate の目的（整形差分を commit 前にユーザーが見る）が実運用で果たされていない。ユーザーは差分確認を行わなくなっており、gate は待ち時間だけを生んでいた
 
 撤回した明文は 3 つ。
 いずれも本設計書が持っていた判断で、消すと同じ議論が再燃するのでここに残す。
 
-- 「format のみは自動 / 内容変更は確認」のような if 分岐は作らない。差分が出たら一律 lead 確認に倒す
-- lead ok を待つまで再 add に進まない
-- 先叩き 2 ジョブで lead 確認の重みを変える（`format:fix` は自走 / `lint:md` は内容確認）
+- 「format のみは自動 / 内容変更は確認」のような if 分岐は作らない。差分が出たら一律ユーザー確認に倒す
+- ユーザーの ok を待つまで再 add に進まない
+- 先叩き 2 ジョブでユーザー確認の重みを変える（`format:fix` は自走 / `lint:md` は内容確認）
 
 **同種の gate を撤去するのは 2 度目になる。**
 過去にも差分確認 gate を独立ステップから撤去し、その後復活させて元の形に戻している。
 3 度目に置き直す前に、gate が要求する確認が実際に行われるかを先に測ること。
-gate の価値は「差分が出たときに lead が見るか」で決まり、見ないなら置いても待ち時間が増えるだけになる。
+gate の価値は「差分が出たときにユーザーが見るか」で決まり、見ないなら置いても待ち時間が増えるだけになる。
 
 ## エラーハンドリング
 
 具体的なケース表は SKILL.md を参照。
-方針: リトライ / 自動回復は持たない（lead 投げで十分）。
+方針: リトライ / 自動回復は持たない（ユーザー投げで十分）。
 
 ## Skill 化を採る根拠
 
@@ -317,6 +317,6 @@ gate の価値は「差分が出たときに lead が見るか」で決まり、
 - [[lw-kit-詳細設計-CLAUDE.md]] — commit 規約の why（type 選好 / project 命名の根拠 / push 禁止理由）+ ターン終了前セルフチェック
 - [[lw-kit-詳細設計-Markdown環境]] — lefthook の設計判断
 - [[Claude-Code-settings.json]] — `attribution.commit` の設定（「trailer を付けない」の環境側）
-- `50_feedback/feedback-観察-作業スタイル.md`（ワークスペース側） — commit type 好み / add・commit 別コマンド / lead 判断委譲の観察データ
+- `50_feedback/feedback-観察-作業スタイル.md`（ワークスペース側） — commit type 好み / add・commit 別コマンド / ユーザーの判断委譲の観察データ
 - `lefthook.yml` — pre-commit の実行コマンド実体
 - [[lw-kit-アーキテクチャ設計]] — skill 群全体での位置づけ（「issue 管理」セクションの「畳む」段）

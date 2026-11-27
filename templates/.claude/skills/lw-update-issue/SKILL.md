@@ -1,7 +1,7 @@
 ---
 name: lw-update-issue
 effort: high
-description: "Updates the active issue's progress (💧), checkpoint (🌂), and TODO (☔) sections, records decisions not yet written to the 🪣 history (経緯) section, and closes the issue when explicitly instructed. Triggers when the lead asks to update or refresh an issue, or to close it as FIXED or FADED."
+description: "Updates the active issue's progress (💧), checkpoint (🌂), and TODO (☔) sections, records decisions not yet written to the 🪣 history (経緯) section, and closes the issue when explicitly instructed. Triggers when the user asks to update or refresh an issue, or to close it as FIXED or FADED."
 argument-hint: "[--fixed|--faded] [issue 名 or パス（省略時は会話文脈から推定）]"
 disable-model-invocation: true
 allowed-tools: [Read, Edit, "Bash(LANG=ja_JP.UTF-8 date:*)", "Bash(grep:*)", "Bash(find:*)", "Bash(git mv:*)"]
@@ -55,7 +55,7 @@ Read して使う場合は frontmatter の `allowed-tools` が効かないので
 `$ARGUMENTS` にファイル名 / `[[link]]` / パスがあればそれを使う。
 無ければ会話文脈から推定する（直近で作業している issue、会話で言及された issue 等）。
 
-候補が複数ある・特定できない場合は lead に「どの issue を更新しますか?」と確認して停止。
+候補が複数ある・特定できない場合はユーザーに「どの issue を更新しますか?」と確認して停止。
 
 ### 2. Read
 
@@ -214,16 +214,16 @@ FADED はどの状態からでも遷移でき、対象が `.10_todo/` / `.00_ice
 
 ## エラーハンドリング
 
-| ケース                                | 方針                                                                                                                                     |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `$ARGUMENTS` なし + 文脈から特定不可  | 「どの issue を更新しますか?」と案内して停止                                                                                             |
-| 候補が複数ある                        | 候補を列挙して lead に選択を促す                                                                                                         |
-| 対象 issue が WIP 以外（TODO 等）     | 更新は実行する（TODO / ICEBOX の issue も 💧/🌂 更新は有効）。状態遷移はステップ 8 と同じく、閉じる指示があるときだけ                    |
-| 🪣 経緯セクションが未存在             | ステップ 4 で足す                                                                                                                        |
-| 💧/🌂 に変化がなく候補も無い          | ステップ 4 を skip                                                                                                                       |
-| 候補は挙がったが選別で全部落ちた      | エントリを作らない                                                                                                                       |
-| 状態遷移の指示があるが対象が曖昧      | 1 で停止する。推定で閉じない                                                                                                             |
-| `git mv` が not under version control | 起票直後の issue はまだ追跡されていない。本 skill は `git add` を持たないので、`/lw-commit --fixed` で閉じるよう lead に案内して停止する |
+| ケース                                | 方針                                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `$ARGUMENTS` なし + 文脈から特定不可  | 「どの issue を更新しますか?」と案内して停止                                                                                               |
+| 候補が複数ある                        | 候補を列挙してユーザーに選択を促す                                                                                                         |
+| 対象 issue が WIP 以外（TODO 等）     | 更新は実行する（TODO / ICEBOX の issue も 💧/🌂 更新は有効）。状態遷移はステップ 8 と同じく、閉じる指示があるときだけ                      |
+| 🪣 経緯セクションが未存在             | ステップ 4 で足す                                                                                                                          |
+| 💧/🌂 に変化がなく候補も無い          | ステップ 4 を skip                                                                                                                         |
+| 候補は挙がったが選別で全部落ちた      | エントリを作らない                                                                                                                         |
+| 状態遷移の指示があるが対象が曖昧      | 1 で停止する。推定で閉じない                                                                                                               |
+| `git mv` が not under version control | 起票直後の issue はまだ追跡されていない。本 skill は `git add` を持たないので、`/lw-commit --fixed` で閉じるようユーザーに案内して停止する |
 
 ## よくあるミス
 

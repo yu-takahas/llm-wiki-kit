@@ -4,7 +4,7 @@ tags: [llm-wiki-kit, skill, doc-review, design]
 sources:
   - "[[レビューワークフローの設計原則]]"
 created: 2026-03-24
-updated: 2026-09-14
+updated: 2026-11-27
 ---
 
 # lw-doc-review 設計
@@ -40,7 +40,7 @@ graph LR
 
 `disable-model-invocation: true`。
 並列 finder を起動する副作用の大きい操作(トークンコスト)。
-lead が対象ファイルとプロファイルを意図的に選んで起動する。
+ユーザーが対象ファイルとプロファイルを意図的に選んで起動する。
 
 ## 許可ツール
 

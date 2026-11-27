@@ -8,7 +8,7 @@ sources:
   - "superpowers"
   - "[[テスト駆動開発の実践]]"
 created: 2026-07-17
-updated: 2026-09-23
+updated: 2026-11-27
 ---
 
 # llm-wiki-kit の TDD skill 設計
@@ -61,10 +61,10 @@ project-local にする理由:
 
 根拠:
 
-- lead が skill 制作者として TDD サイクルの開始タイミングを制御したい。
-  自動発火すると lead の判断を skill が奪う
-- `workflow.md` が「実装 TODO に着手するとき /lw-tdd を使う」と nudge するが、発火判断は lead に委ねる（nudge は助言、実行は lead）
-- 将来 lead の運用が安定し自動発火が有用と判断されれば `disable-model-invocation` を外す（制約の緩和）
+- ユーザーが skill 制作者として TDD サイクルの開始タイミングを制御したい。
+  自動発火するとユーザーの判断を skill が奪う
+- `workflow.md` が「実装 TODO に着手するとき /lw-tdd を使う」と nudge するが、発火判断はユーザーに委ねる（nudge は助言、実行はユーザー）
+- 将来ユーザーの運用が安定し自動発火が有用と判断されれば `disable-model-invocation` を外す（制約の緩和）
 
 frontmatter `description` は英語・third person で書く（[[Claude-Code-Skillの書き方]] の third person 規約に準拠）。
 `disable-model-invocation: true` なら日本語でも実利上問題ないが、自動発火に切り替えても修正不要にしておく。
@@ -106,7 +106,7 @@ matlugert との差分（判断）:
 
 | 要素                                      | 出典        | 借りない理由                                                                                                                                         |
 | ----------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plan（テストシナリオ列挙 + 優先順位合意） | matlugert   | 形式的な Plan ステップは置かない。issue にシナリオがなければ skill がテスト案を提示し、lead が承認したら issue に書き込んでからサイクル開始する      |
+| Plan（テストシナリオ列挙 + 優先順位合意） | matlugert   | 形式的な Plan ステップは置かない。issue にシナリオがなければ skill がテスト案を提示し、ユーザーが承認したら issue に書き込んでからサイクル開始する   |
 | Iron Law「テスト前コードは削除」          | superpowers | 過剰。探索コードを削除して TDD で書き直すのは正論だが、個人開発では探索結果を参考にしながら TDD する方が現実的                                       |
 | 言い訳対戦表 / Common Rationalizations    | superpowers | commit skill が既に同等の機能を持つ。二重に context を払わない                                                                                       |
 | Red Flags（13 項目の停止シグナル）        | superpowers | 自動発火前提の superpowers の防御装置。lw-tdd は明示呼び出し + 証拠ゲート自走で足りる                                                                |
@@ -210,7 +210,7 @@ subagent は既定ではプレーンテキストで出力し、それは main �
 
 引数なしなら WIP issue のテストシナリオを TODO 完了まで自走で回す。
 サイクルごとに「次はこれ」と報告してそのまま開始（確認待ちしない）。
-lead が止めたいときは割り込む。
+ユーザーが止めたいときは割り込む。
 
 - `$ARGUMENTS` は任意。バグ修正モード（`/lw-tdd fix <説明>`）や特定シナリオの指定に使う
   1 行 = 1 サイクルにした判断: サイクルの粒度を issue TODO の 1 行に一致させることで、進捗が `[x]` で可視化され、全行完了 = skill 終端のゲートが明確になる。

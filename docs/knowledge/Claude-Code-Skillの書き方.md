@@ -9,7 +9,7 @@ sources:
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices
   - https://code.claude.com/docs/en/permissions
 created: 2026-02-11
-updated: 2026-09-28
+updated: 2026-11-27
 ---
 
 # Claude Code Skill の書き方
@@ -25,7 +25,7 @@ skill のロードタイミングや CLAUDE.md / rules との使い分けは [[C
 
 判定: 1 skill の責務に探索と活用が両方入っていたら分割する。
 
-- 新規 skill 設計時のトリガー: 「やること多すぎ」と感じたら、探索フェーズと活用フェーズが両方含まれていないかを問い、含まれていれば分割を lead に提案する
+- 新規 skill 設計時のトリガー: 「やること多すぎ」と感じたら、探索フェーズと活用フェーズが両方含まれていないかを問い、含まれていれば分割をユーザーに提案する
 - 既存 skill のリファクタ時も同じ基準で「分けたほうがよくないか」と提案する
 - 事例: `/lw-commit`（活用）に「ちゃんと反映やりきったか」「リファクタ要否」（探索）を同居させたところ、探索側が毎回「該当なし」で終わった → `/lw-retro` を別 skill に分離して解消
 - 例外: 探索 → 活用が必ず連続発火し結果を直接消費するケース（review → fix の [[Self-Refine]] 型）は、1 skill 内で見出し分離（`## 探索` / `## 活用`）+ 引数 flag による mode 切替（`--fix` 等）で代替可
@@ -143,7 +143,7 @@ description は system prompt に injection されるため、視点ブレが Cl
 
 ```yaml
 description: Explains code with visual diagrams and analogies. Use when explaining how code works, teaching about a codebase, or when the user asks "how does this work?"
-description: Renders a raw source into the llm-wiki. Triggers when the lead adds a new raw source and needs it propagated as 5-10 wiki pages.
+description: Renders a raw source into the llm-wiki. Triggers when the user adds a new raw source and needs it propagated as 5-10 wiki pages.
 ```
 
 ### 悪い例

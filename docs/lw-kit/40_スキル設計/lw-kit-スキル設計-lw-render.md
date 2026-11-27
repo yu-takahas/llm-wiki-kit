@@ -9,7 +9,7 @@ sources:
   - "[[lw-kit-詳細設計-issue]]"
   - conversation
 created: 2026-05-16
-updated: 2026-08-31
+updated: 2026-11-27
 ---
 
 # llm-wiki-kit の render skill 設計
@@ -62,10 +62,10 @@ skill 名だけでなく動作概念としても「render」を使う（`/lw-ren
 
 根拠:
 
-- render は 1 回で 5-10 ページを書き換える副作用の大きい操作で、議論ステップ / 矛盾保持 / バックリンク走査すべてが lead 判断を前提にしている
+- render は 1 回で 5-10 ページを書き換える副作用の大きい操作で、議論ステップ / 矛盾保持 / バックリンク走査すべてがユーザーの判断を前提にしている
 - raw ファイルを開いただけで自発起動すると、言い訳対戦表で抑止しているはずの「とりあえず render」が逆方向から発生する
 - 副次効果として description（~200 char 前後）が常時 context に積まれなくなる
-- 対比: 同様の「特定タイミングで必ず実行」要件は [[Claude-Code-Hook]] で扱う（LLM を介さない決定論的処理）。render は「対話 + lead 判断」が必須なので Hook ではなく手動起動が筋
+- 対比: 同様の「特定タイミングで必ず実行」要件は [[Claude-Code-Hook]] で扱う（LLM を介さない決定論的処理）。render は「対話 + ユーザーの判断」が必須なので Hook ではなく手動起動が筋
 
 ## 許可ツールの最小化
 
@@ -86,7 +86,7 @@ step の中に基準を埋めると、前方 / 後方参照が発生して読む
 実際の並びは SKILL.md が正本。
 
 `description` は third person の action description で書く（Anthropic 公式 best practice の "Always write in third person" に準拠）。
-[[CO-STAR]] の Response(出力形式) + Audience(受け手) 設計の skill 版で、Audience は「raw を render しようとしている lead」。
+[[CO-STAR]] の Response(出力形式) + Audience(受け手) 設計の skill 版で、Audience は「raw を render しようとしているユーザー」。
 description に載せるのは起動判断に要る情報だけで、命令は本文側に書く。
 
 事前条件を Process の手前に置くのは [[赤ずきんの原則]] の「停止条件を明示する」の skill 化。
@@ -101,7 +101,7 @@ description に載せるのは起動判断に要る情報だけで、命令は�
 type / ファイル名 / case root の title 規約は rules([[lw-kit-詳細設計-rules]])、定型句と提示項目は SKILL.md が正本。
 
 escape hatch として `just render` で議論を skip できる。
-skip できないと、lead が既に判断を済ませている場合にも対話が挟まって邪魔になる。
+skip できないと、ユーザーが既に判断を済ませている場合にも対話が挟まって邪魔になる。
 
 source page の title に raw の生表現を使わせないのは、raw の表記が素材の入手経路（対談ログ / メモ）を指すのに対し、wiki 側で要るのはその素材が何をした記録かだから。
 入手経路は frontmatter `sources:` が持つので、title が重ねて持つ必要がない。
@@ -118,7 +118,7 @@ render 完了後、同じセッションで log.md / index.md を更新する。
 同タイミングで case root(`40_project/<案件>/<案件>.md`)の「関連 raw」セクションの状態ラベルも切り替える。
 
 当初は「skill は log.md / index.md に触らない、lead が自走更新する」と書いていた。
-用語集の `lead` はメインの Claude Code セッションを指すが、この表現が「ユーザーが更新する」と読まれ、render 後に log / index が更新されない事故が起きた。
+当時の用語集の `lead` はメインの Claude Code セッションを指していたが、この表現が「ユーザーが更新する」と読まれ、render 後に log / index が更新されない事故が起きた。
 更新の責務は CLAUDE.md のターン終了前セルフチェックが持っており、[[lw-kit-スキル設計-lw-commit]] のステップ 2 も同じ立場を取る。
 
 ## 引用は frontmatter sources で完結させる
@@ -155,7 +155,7 @@ entity page の「<ワークスペース名> での参照」セクションは�
 
 優先順位そのものは SKILL.md の Process 5 が正本。
 
-raw と lead 直接情報を最上位に置くのは、この 2 つだけが「いま lead が持っている状態」を反映しているため。
+raw とユーザーの直接情報を最上位に置くのは、この 2 つだけが「いまユーザーが持っている状態」を反映しているため。
 WebSearch は補完で、検索結果が古いままインデックスされている可能性が常にある。
 
 事例: とある企業の本社住所を entity 化した際、WebSearch は旧本社、raw は新本社を指していた。
@@ -197,19 +197,19 @@ user 訂正で raw を採用した。
 
 ## エラーハンドリング
 
-リトライ / 自動回復は持たない(lead 投げで十分)。
+リトライ / 自動回復は持たない(ユーザー投げで十分)。
 skill が触らないのは raw 元ファイルのみ。
 
 ## 採用しなかった機能
 
 新 entity 群（[[Dynamic-Context-Injection]] / [[context-fork]] / [[Sub-Agent]] / [[Claude-Code-Hook]]）について、render skill では採用しなかった理由を記録する。
 
-| 機能                          | 不採用理由                                                                                                                                               |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [[Dynamic-Context-Injection]] | raw は path 引数で指定、起動時の動的シェル実行は不要。`!`ls 10_raw/`` 等のメニュー化案も考えられるが、議論ステップで lead が明示指定する設計なので冗長   |
-| [[context-fork]]              | 議論ステップで lead 対話が必須、fork すると親会話履歴を失って対話が成立しない。inline 実行が前提                                                         |
-| [[Sub-Agent]]                 | 矛盾保持判断 / バックリンク per-file 確認は lead 自身が担う、Sub Agent に委譲すると判断ループが分断される。空 context Sub Agent も会話履歴を失うので不可 |
-| [[Claude-Code-Hook]]          | enforcement が必要なら検討余地あり（`PostToolUse` で log.md 自動追記 / `Stop` で影響範囲レポート差し込み等）、現状は手動 lead 確認に集中。将来の拡張候補 |
+| 機能                          | 不採用理由                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [[Dynamic-Context-Injection]] | raw は path 引数で指定、起動時の動的シェル実行は不要。`!`ls 10_raw/`` 等のメニュー化案も考えられるが、議論ステップでユーザーが明示指定する設計なので冗長     |
+| [[context-fork]]              | 議論ステップでユーザーとの対話が必須、fork すると親会話履歴を失って対話が成立しない。inline 実行が前提                                                       |
+| [[Sub-Agent]]                 | 矛盾保持判断 / バックリンク per-file 確認は Claude 自身が担う、Sub Agent に委譲すると判断ループが分断される。空 context Sub Agent も会話履歴を失うので不可   |
+| [[Claude-Code-Hook]]          | enforcement が必要なら検討余地あり（`PostToolUse` で log.md 自動追記 / `Stop` で影響範囲レポート差し込み等）、現状は手動のユーザー確認に集中。将来の拡張候補 |
 
 ## 保守規律
 

@@ -7,7 +7,7 @@ sources:
   - "[[karpathy-wiki]]"
   - "[[llmwiki]]"
 created: 2026-05-15
-updated: 2026-07-07
+updated: 2026-11-27
 ---
 
 # LLM Wiki ingest skill のパターン
@@ -21,7 +21,7 @@ updated: 2026-07-07
 ## TL;DR
 
 - 4 実装の共通核は「markdown prompt として書く / 議論してから書く / 書く前に読む / log は追記専用 / バックリンク走査」の 5 点
-- llm-wiki の核心判断: 同期型 single agent、lead 手動レビュー、フラット日本語タイトル、矛盾は frontmatter `contradictions:` に保持
+- llm-wiki の核心判断: 同期型 single agent、ユーザー手動レビュー、フラット日本語タイトル、矛盾は frontmatter `contradictions:` に保持
 - 借りない設計: 並列化、SQLite、embedding、自動 commit hook、status state machine
 - 後続: 本ページの 12 要件を満たす llm-wiki 固有の SKILL.md は別 synthesis で展開
 
@@ -132,17 +132,17 @@ schema 定義は別ファイルに集約、SKILL.md からは「重複させる�
 | ingest 実装        | 単一 main              | 二重（main / 並列 sub）        | 別プロセス起動（非同期）       | MCP tool             | 単一 main                          |
 | 並列化             | なし                   | あり（DragonScale + manifest） | あり（別プロセス起動）         | なし                 | なし                               |
 | log 形式           | 2-3 行 / skill 差      | 構造化レポート                 | markdown + JSONL 二層          | markdown             | 既存 3 カラム markdown             |
-| index 更新         | skill 内自動           | orchestrator 統一              | 後処理                         | guide prompt         | lead 手動レビュー                  |
+| index 更新         | skill 内自動           | orchestrator 統一              | 後処理                         | guide prompt         | ユーザー手動レビュー               |
 | 議論ステップ       | 必須                   | 必須 + `just ingest` 逃げ道    | 必須                           | 必須                 | 必須 + 逃げ道                      |
 | slug 化            | あり（小文字ハイフン） | あり                           | フラット想定                   | パス解決             | 不採用（日本語タイトル保持）       |
-| エラーハンドリング | 最小                   | hook bug 警告                  | 階層化 stale threshold         | status state machine | 最小 + lead 投げ                   |
+| エラーハンドリング | 最小                   | hook bug 警告                  | 階層化 stale threshold         | status state machine | 最小 + ユーザー投げ                |
 | 矛盾の扱い         | callout                | callout                        | frontmatter `contradictions:`  | 明示なし             | frontmatter `contradictions:`      |
 | schema 場所        | SCHEMA.md（自動生成）  | references/                    | references/page-conventions.md | guide.py prompt      | rules（[[lw-kit-詳細設計-rules]]） |
 
 ### 主要な分岐の根拠
 
 - 同期型 single agent: llm-wiki は個人用、raw → wiki 頻度低、並列化の保守コスト > 利得
-- lead 手動レビュー: 厳守事項として既に決定。skill 出力は下書き、追記は lead 判断
+- ユーザー手動レビュー: 厳守事項として既に決定。skill 出力は下書き、追記はユーザーの判断
 - フラット運用 + 日本語タイトル: 既決定（[[lw-kit-詳細設計-rules]]）
 - `contradictions:` frontmatter: karpathy 方式、ingest 中に解決しない（資源節約 + 判断は別タイミング）
 
@@ -158,7 +158,7 @@ schema 定義は別ファイルに集約、SKILL.md からは「重複させる�
 5. 矛盾は frontmatter `contradictions:` に残す、ingest 中に解決しない → 工夫 4
 6. バックリンク走査必須、二重警告 → 共通 7 由来
 7. 影響範囲報告（参照元ページのリスト） → 工夫 8
-8. log / index は下書きのみ提示、lead が追記判断 → llm-wiki 制約由来
+8. log / index は下書きのみ提示、ユーザーが追記判断 → llm-wiki 制約由来
 9. よくあるミス（Common Mistakes）セクション 4 項目以上 → 共通由来（wiki-skills の偏在パターン）
 10. 言い訳対戦表（llm-wiki 固有 4 項目） → 工夫 1
 11. 引用は本文内に書く軽量形式（例: `(raw セクション 2)`） → llm-wiki 流（工夫候補に直接対応なし）
@@ -181,7 +181,7 @@ schema 定義は別ファイルに集約、SKILL.md からは「重複させる�
 2. 時系列追記（`## YYYY-MM-DD 追記`）でセクションを増やす（共通 4 違反）
 3. 矛盾を見つけて消す、または無視する（`contradictions:` frontmatter に残さない）
 4. バックリンク走査を省略する（共通 7 違反）
-5. lead レビュー前に log / index へ追記する（llm-wiki 厳守事項違反）
+5. ユーザーのレビュー前に log / index へ追記する（llm-wiki 厳守事項違反）
 6. raw 原文を言い換えで済ます、自分の synthesis を書かない
 
 ## llm-wiki 流の工夫候補（4 実装からの組合せ）

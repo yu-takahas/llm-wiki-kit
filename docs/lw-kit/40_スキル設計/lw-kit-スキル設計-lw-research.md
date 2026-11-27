@@ -4,7 +4,7 @@ tags: [llm-wiki-kit, lw-research, skill-design, web調査, synthesis]
 sources:
   - conversation
 created: 2026-03-23
-updated: 2026-09-26
+updated: 2026-11-27
 ---
 
 # llm-wiki-kit の lw-research skill 設計
@@ -40,7 +40,7 @@ graph LR
 ## 呼び出し制御
 
 `disable-model-invocation: true`。
-調査は lead が意図的に起動する操作。
+調査はユーザーが意図的に起動する操作。
 外部 API(WebFetch / WebSearch)を呼ぶため自動起動は不適切。
 
 ## 許可ツールの最小化
