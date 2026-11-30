@@ -7,7 +7,7 @@ sources:
   - "[[lw-kit-詳細設計-CLAUDE.md]]"
   - conversation
 created: 2026-05-25
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # llm-wiki-kit の commit skill 設計

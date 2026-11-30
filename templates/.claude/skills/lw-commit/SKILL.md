@@ -75,6 +75,7 @@ commit 前に issue を最新化する。
    - TODO を全 `[x]` にした（全完了）→ `1_issues.md` の対応行も `[x]` に
    - FIXED 化した（`.90_fixed/` に出た）→ `1_issues.md` から該当行を削除 + `2_done.md` FIXED セクションに追記
    - FADED 化した（`.99_faded/` に出た）→ `1_issues.md` から該当行を削除 + `2_done.md` FADED セクションに追記
+   - 削除で子の無くなった親の行（project / subproject / 中間の段の行）は、一緒に削除する。見出しは残す
 
 関連 issue が無ければ次へ進む。
 
