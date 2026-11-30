@@ -47,7 +47,10 @@ issue に既に区切り構造がある場合、guide の区切り見出しは�
 規範は `$KIT/docs/knowledge/` の 5 本（`Claude-Code-Skillの書き方` / `Progressive-Disclosure` / `Claude-Codeのメモリ階層` / `プロンプト設計原則` / `レビューワークフローの設計原則`）。
 `/lw-doc-review` がレビュー時に渡す規範と重なるので、書く前に読んで指摘を先に潰す。
 レビュー時は対象 skill の種類で絞られるが、設計時は絞らない。
+worktree の行は、作業用のリポジトリと別のリポジトリを直す時だけコピーする。
+作業用のリポジトリの worktree は、セッションを始める時に作られているので要らない。
 
+- [ ] 設計書と SKILL.md を置くリポジトリ（kit 開発なら `$KIT`）で worktree を切り、worktree の中で依存を入れる
 - [ ] 規範 5 本を読む
 - [ ] 類似 skill の設計書（`$KIT/docs/lw-kit/40_スキル設計/`）と FIXED issue を精読し、「先行例」セクションに書き残す
 - [ ] issue 内の参照（設計書のパス / skill 名 / `[[link]]`）が現存するか確認し、ずれていれば issue を先に直す
@@ -99,3 +102,13 @@ skill を増減・改名したら以下を同期する（該当するものだ�
 設計書に残すのは why + 却下代替案 + 保守規律。
 
 - [ ] SKILL.md を正本に、設計書から具体値・条件式・列挙・手順の写しを削る（削減の before → after 行数を 🪣 経緯に記録）
+
+### PR
+
+「準備」で worktree を切った時だけコピーする。
+取り込みは merge commit にする。
+
+- [ ] worktree のブランチを push し、`gh pr create` で PR を作る
+- [ ] (ユーザー) Merge PR ボタンを押す（merge commit で取り込む）
+- [ ] worktree を外し、`git branch -d <branch>` でローカルのブランチを消す（merge commit なので `-d` で消せる）
+- [ ] `git push origin --delete <branch>`（remote のブランチも消す）
