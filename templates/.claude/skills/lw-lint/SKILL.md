@@ -109,9 +109,10 @@ step 1 の page 一覧から basename（`.md` 除去）を取り、`index.md` �
 - `_` を含む（`-` に置換すべき）
 - `YYYYMMDD` 日付プレフィックス（`created:` で代替）
 - 半角スペースを含む（`-` に置換すべき）
-- 派生 page が `<案件名>-` prefix を持たない（case root = ディレクトリ名と同名のファイルは除外）
+- `<案件名>-` prefix を持たない（case root = `40_project/` 直下のディレクトリ名と同名のファイルは除外）
 
-除外: `assets/` 配下
+名前の形と検査の対象外は `.claude/rules/project.md`「ファイル名」セクションが持つ。
+prefix を持たない page のうち案件固有 entity は機械では判定できないので、検出に出た候補は本文を見て、entity なら報告から外す。
 
 ### 9. missing cross-references 検出
 

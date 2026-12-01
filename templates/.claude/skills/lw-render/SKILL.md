@@ -72,7 +72,7 @@ raw ファイル全体を Read する。
 ### 3. 議論ステップ（ユーザー提示）
 
 書き始める前にユーザーに次の固定フォーマットで提示し、**4 判断項目（出力先 / type / title / 関連 entity 置き場）** を確定する。
-各項目の判定根拠は `.claude/rules/wiki.md` の「type 一覧」セクション / `.claude/rules/project.md` の「case root と派生 page」セクション /「関連 entity の置き場判断」セクションを参照。
+各項目の判定根拠は `.claude/rules/wiki.md` の「type 一覧」セクション / `.claude/rules/project.md` の「case root と派生 page」セクション /「ファイル名」セクション /「関連 entity の置き場判断」セクションを参照。
 
 定型句には 4 判断項目に加え提示項目（ユーザー確認材料）も含む。
 raw 外の関連概念（raw に未記載の上位概念や横断知識を entity 化したい場合、例: raw が `LocalBusiness JSON-LD` しか書いていなくても上位の `Schema.org` を提示できる）も提示してよい。
