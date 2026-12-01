@@ -11,7 +11,7 @@ sources:
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/prompting-claude-opus-5
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices
 created: 2026-03-04
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # llm-wiki-kit の CLAUDE.md 設計
@@ -62,8 +62,8 @@ CLAUDE.md は `[[link]]` で書くことを指示するので、`[[Foo]]` から
 
 名前だけで 1 件に特定できるのは、タイトルがワークスペース全体で一意であることが前提。
 この前提が崩れると `find` は複数件を返し、解決手段として成立しなくなる。
-一意であることを求める規定は rule にも lint にも無く、運用で保っている。
-rule か lint で一意性を求めるかは決めていない（未決）。
+`40_project/` の page には、`project.md` が一意を求める（理由は [[lw-kit-詳細設計-rules]] の「`40_project/` の段とファイル名の決め方」セクション）。
+それ以外の置き場で一意を求めるかと、lint で検査するかは決めていない（未決）。
 
 検索対象のディレクトリは CLAUDE.md のコマンドが持つ。
 `[[link]]` で参照する置き場が増えたら、そのコマンドに足す。
