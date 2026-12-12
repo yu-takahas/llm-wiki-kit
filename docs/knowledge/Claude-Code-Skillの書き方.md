@@ -7,9 +7,13 @@ sources:
   - "[[探索・活用ジレンマ]]"
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/prompting-claude-opus-5
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices
+  - "[[ハーネスの刈り込み]]"
   - https://code.claude.com/docs/en/permissions
+  - https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md
+  - https://code.claude.com/docs/en/tools-reference
+  - https://github.com/anthropics/claude-code/issues/52121#issuecomment-5305265243
 created: 2026-02-11
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 # Claude Code Skill の書き方
@@ -28,7 +32,7 @@ skill のロードタイミングや CLAUDE.md / rules との使い分けは [[C
 - 新規 skill 設計時のトリガー: 「やること多すぎ」と感じたら、探索フェーズと活用フェーズが両方含まれていないかを問い、含まれていれば分割をユーザーに提案する
 - 既存 skill のリファクタ時も同じ基準で「分けたほうがよくないか」と提案する
 - 事例: `/lw-commit`（活用）に「ちゃんと反映やりきったか」「リファクタ要否」（探索）を同居させたところ、探索側が毎回「該当なし」で終わった → `/lw-retro` を別 skill に分離して解消
-- 例外: 探索 → 活用が必ず連続発火し結果を直接消費するケース（review → fix の [[Self-Refine]] 型）は、1 skill 内で見出し分離（`## 探索` / `## 活用`）+ 引数 flag による mode 切替（`--fix` 等）で代替可
+- 例外: 探索 → 活用が必ず連続発火し結果を直接消費するケース（review → fix の [[Self-Refine]] 型）は、1 skill 内で見出し分離（`## 探索` / `## 活用`）+ 引数 flag による mode 切替（`--fix` 等）で代替可。連続発火しないなら分割でなく、活用側の記述を skill から落とす方に倒す（修正しない skill が fix の話を持つ必要はない）
 
 ## 自由度を task に合わせる
 
@@ -127,7 +131,7 @@ hooks: ...                     # skill 固有 hook
   - `Use when ...` 単体は命令形で third person 視点を満たさないため、action description と組み合わせる
 - `description` 単体は 1,024 char 以内。frontmatter のバリデーション上限で、超えると通らない
 - `description` + `when_to_use` の合算にはこれとは別の上限があり、skill listing で切り詰められる（数値と設定キーは「コンテキスト消費」セクション）。上限が 2 種類あるので混同しない
-- 英語で書く（context 効率）
+- 英語で書く（context 効率）。自動起動する skill のみ。`disable-model-invocation: true` なら context に載らないので不要（「呼び出し制御」）
 - ユーザーが言いそうなフレーズを含める
 
 ### third person の根拠
@@ -430,18 +434,15 @@ Do not skip hooks unless the user explicitly requests it.
 ### 強調マーカー
 
 既定は普通の書き方にする。
-`CRITICAL: You MUST use this tool when...` のような強い語調はツールや skill の過剰トリガーを引き起こすので、`Use this tool when...` に落とす（Opus 4.5 / 4.6 で観察された挙動）。
+公式のプロンプティング指針は、`CRITICAL: You MUST use this tool when...` を `Use this tool when...` に和らげるよう勧めている。
+Opus 4.5 / 4.6 以降のモデルはシステムプロンプトに以前より強く反応するので、呼ばれ足りなさを補うために足した強調が、呼び過ぎを生む。
 
-強マーカーを使うのは、破壊的操作や安全にかかわる制約に限る。
-公式のサンプルプロンプトも `NEVER output a series of overly short bullet points` のように使い続けているので、禁止されているわけではない。
-効き目の源泉は稀少性で、全部を `CRITICAL` にすると何も `CRITICAL` でなくなる。1 ファイルに数箇所まで。
+強調の代わりに理由を書く。
+Claude は理由から一般化するので、`NEVER` を重ねるより「なぜそうしてほしいか」を 1 文添える方が、書いていない場面にも同じ判断が及ぶ。
 
-| マーカー           | 使う場面                          |
-| ------------------ | --------------------------------- |
-| `IMPORTANT:`       | 読み飛ばされると困る指示          |
-| `NEVER` / `ALWAYS` | 破壊的操作・安全にかかわる禁止    |
-| `Do NOT` / `MUST`  | 強い禁止・義務                    |
-| `<example>`        | few-shot 例（強調ではなく構造化） |
+強い禁止の語が残るのは、取り返しのつかない操作（削除・上書き・外部への送信）を止める場面だけ。
+その場面でも、理由を添えた普通の文で足りないかを先に考える。
+公式のサンプルプロンプトにも `NEVER` が残っており、語そのものが禁じられているわけではない。
 
 トリガー条件と頻度指示には使わない。
 「迷ったら使う」「デフォルトで使う」の型は、公式のプロンプティング指針が過剰トリガーを招くものとして名指ししている。
@@ -449,12 +450,20 @@ Do not skip hooks unless the user explicitly requests it.
 
 ## 手順省略を仕組みで防ぐ
 
-LLM は「この状況なら不要」と推論してステップを省く。禁止指示 1 行では止まらないため、設計段階で解釈の余地を減らす。
+段取りを書く前に、その段取りが今のモデルにも要るかを問う。
+agent は書かれた指示をよく守るので、要らなくなった段取りも毎回実行され、ステップとコストを使う。
+同じ指示を増やすほど個々の指示が抜けやすくなることも測られている（[[ハーネスの刈り込み]]）。
+
+要ると判断した手順は、言い直しを重ねるより、解釈の余地が残らない形に変える。
 
 - 自然言語指示をコマンドリテラルに置き換える。範囲・対象を語で指定すると解釈で狭まる（「直下 + サブディレクトリ」→ 一部が漏れる）。実行するコマンドそのものを書けば解釈の余地がなくなる
-- resist-table で省略の推論を先回りする。「〜だから省略してよい」という浮かびがちな言い訳と、それへの現実を表で対置する。省略が起きやすいのはモード分岐（quick 等）で「このモードなら不要」と推論する地点
-- 省略されて困る動作は 1 箇所でなく複数箇所（全体像 / 言い訳対戦表 / 必須動作）に置く。1 箇所の指示は文脈次第で読み飛ばされる
+- 規約に書くだけで済ませず、実行する場に行を立てる。「区切りごとに回す」と規約にあっても、issue の ☔ TODO に行が無ければ実行されない
+- 参照先の名前でなく動作を渡す。「`wiki-style.md` を参照する」は開かれず、「`wiki-style.md` を開いてから一巡する」は実行される
+- 順序が肝心な操作には、Claude が写して消していけるチェックリストを渡す（自由度を低くする場面、「自由度を task に合わせる」セクション）
 - 層を分ける。SKILL.md のチェックリストは advisory（順番を忘れないための指針）。誠実性の担保が必要な制約は deterministic 層（hooks / settings / allowed-tools）で締める
+
+同じ指示を別の箇所（全体像・言い訳への反論の表・末尾の必須動作）に重ねて置くのは、古いモデルが手順を飛ばすのを防ぐための形で、今のモデルには使わない。
+公式は繰り返しをやめ、指示を 1 箇所に置く方針を取っている。
 
 ## 参照を解決可能に保つ
 

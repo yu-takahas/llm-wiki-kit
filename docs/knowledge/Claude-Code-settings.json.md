@@ -5,7 +5,7 @@ sources:
   - https://code.claude.com/docs/en/settings.md
   - conversation
 created: 2026-05-25
-updated: 2026-05-25
+updated: 2026-12-13
 ---
 
 # Claude-Code settings.json
@@ -38,3 +38,4 @@ Claude Code が commit / PR を作る際の共同作成者表記を制御する�
 - [[Claude-Code-Hook]] — settings.json と並ぶ Claude Code の挙動制御の仕組み
 - [[Claude-Codeのコマンド実行多層防御]] — permissions allow/deny + sandbox が基盤層となる防御パターン
 - [[Claude-Codeのステータスライン]] — `statusLine` キーで設定する画面下部の表示バー
+- [[dev-methodology-settings.json設計]] — 案件 settings.json を permission 層として設計する考え方

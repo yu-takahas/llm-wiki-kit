@@ -5,7 +5,7 @@ sources:
   - https://github.com/manaflow-ai/cmux
   - https://cmux.com/docs/agent-integrations/claude-code-teams
 created: 2026-05-29
-updated: 2026-07-15
+updated: 2026-12-13
 ---
 
 # cmux
@@ -23,6 +23,14 @@ Homebrew でインストール: `brew tap manaflow-ai/cmux && brew install --cas
 - `--dangerously-skip-permissions` で権限確認をスキップできる（要注意）
 - `teammateMode` のネイティブバックエンドとする要望が出ている（anthropics/claude-code#36926）。現状は tmux shim 経由で動作しており、Claude Code 側のネイティブ統合は未実装
 - SSH relay daemon 経由でリモート環境でも動作する（`cmux ssh user@remote` でリモートワークスペースを作成）
+- 名前付きの teammate を spawn すると、`Failed to send command to pane …: Socket closed before reply` で立ち上がらないことがある。2 回続けて起き、既に立っていた teammate のペインは動き続けていた。原因は未確認。Agent ツールを `name` なしで呼ぶとペインを作らない subagent として立ち上がるので、作業は続けられる（途中の経過はペインで見えず、結果だけが届く）
+  立ち上がらなかった回には、`cat` だけが動いているペインが残る（2026-12 時点、4 回の失敗で 3 つ残った）。
+  `cmux tree` で名前が `"cat"` の surface を探し、`cmux read-screen --surface <surface の ref>` で `cat` を打っただけの画面だと確かめてから、`cmux close-surface --surface <surface の ref> --force` で閉じる（`cat` が動いているので、`--force` が無いと確認を求められて閉じない）
+- teammate を止めても（`shutdown_request` の承認でも `TaskStop` でも）、ペインが残ることがある。終了の知らせのペインの番号が `[invalid id]` になっている時に起きた（2026-11 時点）。
+  teammate はもう動いていないので `ListAgents` には出ず、lead からは閉じ終わったように見える。
+  止めた後は `cmux tree` でペインの一覧を見て、残っていれば `cmux close-surface --surface <surface の ref>` で閉じる
+- teammate を `TaskStop` で止めたのと同じ回に、名前付きの teammate を立ち上げると、`Could not determine pane count for current window` で立ち上がらない（2026-11 時点、2 回続けて起きた）。
+  止めるのと立ち上げるのを別の回に分けると、1 回で立ち上がった
 
 ## 対応エージェント
 
