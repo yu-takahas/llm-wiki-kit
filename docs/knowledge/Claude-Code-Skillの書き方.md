@@ -19,7 +19,7 @@ updated: 2026-12-13
 # Claude Code Skill の書き方
 
 Claude Code のカスタム skill（SKILL.md）作成のベストプラクティス。
-skill のロードタイミングや CLAUDE.md / rules との使い分けは [[Claude-Codeのメモリ階層]]、本ページは skill の責務設計と SKILL.md 内部の書き方を扱う。
+skill のロードタイミングや CLAUDE.md / rules との使い分けは [[Claude-Codeのメモリ階層]]、この page は skill の責務設計、配置と権限、SKILL.md 内部の書き方を扱う。
 
 ## 責務分割は探索 vs 活用で判定する
 
@@ -97,6 +97,25 @@ my-skill/
 
 kit は `lw-` prefix で統一し、名前の形は動詞形（`lw-render` / `lw-commit`）と名詞句（`lw-retro` / `lw-doc-review`）が混在する。
 prefix は bundled skill との衝突回避も兼ねる（「配置場所」セクション参照）。
+
+## 配置場所
+
+| 場所       | path                               | 適用範囲         |
+| ---------- | ---------------------------------- | ---------------- |
+| Enterprise | managed settings                   | 組織全体         |
+| Personal   | `~/.claude/skills/<name>/SKILL.md` | 全プロジェクト   |
+| Project    | `.claude/skills/<name>/SKILL.md`   | そのプロジェクト |
+| Plugin     | `<plugin>/skills/<name>/SKILL.md`  | プラグイン有効時 |
+
+同名衝突の解決順は enterprise > personal > project。
+Claude Code が予約している名前（`ship` / `steward` 等）を除き、どのレベルに置いた skill も、同名の bundled skill を上書きする（project の `.claude/skills/code-review/` は bundled の `/code-review` を置き換える）。
+plugin skill は `plugin-name:skill-name` の名前空間を持つので他のレベルとは衝突しない。
+`.claude/commands/` のファイルも同じ扱いで、skill と command が同名なら skill が優先される。
+
+Claude Code は `/doctor` / `/code-review` / `/debug` / `/loop` / `/batch` 等を bundled skill として配布している。
+`disableBundledSkills` で一括無効にできる（`/doctor` だけは残る）。
+
+prefix を付けておけば衝突自体が起きない（llm-wiki では `lw-` prefix を採用）。
 
 ## frontmatter
 
@@ -221,7 +240,7 @@ Bash はパターンで範囲を絞れる（`Bash(npm:*)` / `Bash(git commit:*)`
 手順には「1 回の呼び出しに 1 コマンド」と、打つコマンドの形そのものを書く。
 形を示さないと、実行時にモデルがつないだ形を書いて確認が多発する。
 
-## 走査は find / grep を前提に書く
+### 走査は find / grep を前提に書く
 
 skill の走査手順は `Bash(find:*)` / `Bash(grep:*)` を前提に書く。
 `find` には件数の上限が無く、`ls` の既定出力に出ない dot ディレクトリ配下も拾う。
@@ -244,6 +263,28 @@ skill の `allowed-tools` や `settings.json` の `permissions.allow` に書い�
 戻す手段は起動オプションのほか、`Bash` を deny する、subagent の `tools` に `Glob` を入れて `Bash` を外す、がある（公式の tools-reference）。
 `claude --allowedTools Glob` と書くと `Glob` と `Grep` の両方が戻り、`Bash` の permit prompt は従来どおり。
 `claude --tools Grep Glob Bash Read ...`（2.1.162 以降）は列挙しなかった組み込みツールを外す（MCP ツールは残る）ので、`Glob` を戻すだけなら `--allowedTools` を使う。
+
+## Permissions
+
+意味はパターンをどの配列に置くかで決まる。
+
+```json
+{
+  "permissions": {
+    "allow": ["Skill(commit)", "Skill(review-pr *)"],
+    "deny": ["Skill(deploy *)"]
+  }
+}
+```
+
+`deny` に `Skill` だけを置くと全 skill が無効になる。
+`*` は前方一致に使える（`Skill(review-pr *)`）。
+
+## context: fork
+
+`context: fork` で会話履歴にアクセスしない独立 context で skill を実行する。
+fork は ToolUse 扱いで [[ReAct]] ループが 1 回余計に回る。
+設定・Fork モード（フィーチャーフラグ）・Sub Agent との関係は [[context-fork]] 参照。
 
 ## 文字列置換
 
@@ -281,12 +322,6 @@ SKILL.md 本文中の `` !`command` `` を skill 起動前にシェル実行し�
 Claude が実行するのではなく前処理。
 MCP server 経由の skill では無効化される（local skill のみ機能）。
 構文・例・使い分けは [[Dynamic-Context-Injection]] 参照。
-
-## context: fork
-
-`context: fork` で会話履歴にアクセスしない独立 context で skill を実行する。
-fork は ToolUse 扱いで [[ReAct]] ループが 1 回余計に回る。
-設定・Fork モード（フィーチャーフラグ）・Sub Agent との関係は [[context-fork]] 参照。
 
 ## 本文の推奨構造
 
@@ -380,6 +415,15 @@ Do not create documentation files unless explicitly requested.
 禁止であることと例外を持つことは両立する。
 例外条件の書き方は「例外条件を `unless` で」セクション。
 
+### 例外条件を `unless` で
+
+禁止ルールだけだとモデルが過度に保守的になる。
+指示に文字通り従うので、例外条件を書いておかないと必要な場面でも実行しない。
+
+```text
+Do not skip hooks unless the user explicitly requests it.
+```
+
 ### 制約は具体的な操作を列挙
 
 抽象的な「変更しないで」より、具体的な操作を並べる。
@@ -393,6 +437,23 @@ IMPORTANT: This skill is read-only. Do not:
 ```
 
 禁止する操作は箇条書きで列挙し、強調は付けない（理由は「強調マーカー」セクション）。
+
+### 強調マーカー
+
+既定は普通の書き方にする。
+公式のプロンプティング指針は、`CRITICAL: You MUST use this tool when...` を `Use this tool when...` に和らげるよう勧めている。
+Opus 4.5 / 4.6 以降のモデルはシステムプロンプトに以前より強く反応するので、ツールや skill が呼ばれにくかった頃に足した強調が、必要以上の呼び出しを生む。
+
+強調の代わりに理由を書く。
+Claude は理由から一般化するので、`NEVER` を重ねるより「なぜそうしてほしいか」を 1 文添える方が、書いていない場面にも同じ判断が及ぶ。
+
+強い禁止の語が残るのは、取り返しのつかない操作（削除・上書き・外部への送信）を止める場面だけ。
+その場面でも、理由を添えた普通の文で足りないかを先に考える。
+公式のサンプルプロンプトにも `NEVER` が残っており、語そのものが禁じられているわけではない。
+
+トリガー条件と頻度指示には使わない。
+「迷ったら使う」「デフォルトで使う」の型は、公式のプロンプティング指針が過剰トリガーを招くものとして名指ししている。
+装飾バナー（`=== CRITICAL: ===`）も使わない。
 
 ### 出力量を制御する
 
@@ -440,32 +501,6 @@ Claude Code 組み込みの Plan agent のシステムプロンプトは、末�
 - To search for files use find and grep through Bash instead of Glob or Grep
 ```
 
-### 例外条件を `unless` で
-
-禁止ルールだけだとモデルが過度に保守的になる。
-指示に文字通り従うので、例外条件を書いておかないと必要な場面でも実行しない。
-
-```text
-Do not skip hooks unless the user explicitly requests it.
-```
-
-### 強調マーカー
-
-既定は普通の書き方にする。
-公式のプロンプティング指針は、`CRITICAL: You MUST use this tool when...` を `Use this tool when...` に和らげるよう勧めている。
-Opus 4.5 / 4.6 以降のモデルはシステムプロンプトに以前より強く反応するので、ツールや skill が呼ばれにくかった頃に足した強調が、必要以上の呼び出しを生む。
-
-強調の代わりに理由を書く。
-Claude は理由から一般化するので、`NEVER` を重ねるより「なぜそうしてほしいか」を 1 文添える方が、書いていない場面にも同じ判断が及ぶ。
-
-強い禁止の語が残るのは、取り返しのつかない操作（削除・上書き・外部への送信）を止める場面だけ。
-その場面でも、理由を添えた普通の文で足りないかを先に考える。
-公式のサンプルプロンプトにも `NEVER` が残っており、語そのものが禁じられているわけではない。
-
-トリガー条件と頻度指示には使わない。
-「迷ったら使う」「デフォルトで使う」の型は、公式のプロンプティング指針が過剰トリガーを招くものとして名指ししている。
-装飾バナー（`=== CRITICAL: ===`）も使わない。
-
 ## 手順省略を仕組みで防ぐ
 
 段取りを書く前に、その段取りが今のモデルにも要るかを問う。
@@ -500,41 +535,6 @@ SKILL.md / rule の本文には、他ファイルを指さなくても成立す�
 - 必要な詳細フォーマット（frontmatter / セクション構成 / 命名規約）は「対象ファイルの規約に従う」と抽象的に書き、列挙しない
 
 SKILL.md だけでなく rules / CLAUDE.md にも同じく適用される。
-
-## 配置場所
-
-| 場所       | path                               | 適用範囲         |
-| ---------- | ---------------------------------- | ---------------- |
-| Enterprise | managed settings                   | 組織全体         |
-| Personal   | `~/.claude/skills/<name>/SKILL.md` | 全プロジェクト   |
-| Project    | `.claude/skills/<name>/SKILL.md`   | そのプロジェクト |
-| Plugin     | `<plugin>/skills/<name>/SKILL.md`  | プラグイン有効時 |
-
-同名衝突の解決順は enterprise > personal > project。
-Claude Code が予約している名前（`ship` / `steward` 等）を除き、どのレベルに置いた skill も、同名の bundled skill を上書きする（project の `.claude/skills/code-review/` は bundled の `/code-review` を置き換える）。
-plugin skill は `plugin-name:skill-name` の名前空間を持つので他のレベルとは衝突しない。
-`.claude/commands/` のファイルも同じ扱いで、skill と command が同名なら skill が優先される。
-
-Claude Code は `/doctor` / `/code-review` / `/debug` / `/loop` / `/batch` 等を bundled skill として配布している。
-`disableBundledSkills` で一括無効にできる（`/doctor` だけは残る）。
-
-prefix を付けておけば衝突自体が起きない（llm-wiki では `lw-` prefix を採用）。
-
-## Permissions
-
-意味はパターンをどの配列に置くかで決まる。
-
-```json
-{
-  "permissions": {
-    "allow": ["Skill(commit)", "Skill(review-pr *)"],
-    "deny": ["Skill(deploy *)"]
-  }
-}
-```
-
-`deny` に `Skill` だけを置くと全 skill が無効になる。
-`*` は前方一致に使える（`Skill(review-pr *)`）。
 
 ## 関連
 
