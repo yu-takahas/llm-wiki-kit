@@ -9,7 +9,7 @@ sources:
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices
   - https://code.claude.com/docs/en/permissions
 created: 2026-02-11
-updated: 2026-11-27
+updated: 2026-12-12
 ---
 
 # Claude Code Skill の書き方
@@ -500,3 +500,4 @@ Skill(deploy *)        # 特定 skill を deny
 ## 関連
 
 - [[Claude-Codeのメモリ階層]]: CLAUDE.md / rules / skills の使い分け、ロードタイミング
+- [[ハーネスの刈り込み]]: モデルの世代が変わった時に、古いモデル向けの指示や手順を外す基準

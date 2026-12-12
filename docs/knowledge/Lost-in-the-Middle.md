@@ -5,8 +5,10 @@ sources:
   - https://arxiv.org/abs/2307.03172
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices
   - https://code.claude.com/docs/en/memory
+contradictions:
+  - "[[ハーネスの刈り込み]]"
 created: 2026-05-17
-updated: 2026-08-10
+updated: 2026-12-12
 ---
 
 # Lost in the Middle
@@ -60,3 +62,4 @@ context 先頭は「最も参照されやすい位置」なので、各社のチ
 
 - [[Claude-Codeのメモリ階層]] 「注入メカニズム」セクション — CLAUDE.md の注入位置と再注入の仕組み
 - [[効果的なプロンプト設計の方法論]] — サンドイッチ戦略 / [[赤ずきんの原則]] / [[チェーホフの銃の誤謬]] と並ぶ層 1 の原則
+- [[ハーネスの刈り込み]] — 入力の量による劣化の測定（context rot / Same Task, More Tokens / IFScale）
