@@ -111,16 +111,14 @@ add-dir で足した別のリポジトリを対象にする git は、`git -C <�
 並列レーンで本当に競合するのは「両レーンが書く同じファイル」だけ。
 SSOT ファイルの衝突耐性は性質によって分かれる。
 
-- `log.md`: 末尾追記オンリー。`.gitattributes` に `merge=union` を指定すれば rebase / merge 時に両ブランチの追加行を全部残して自動マージできる。`merge=union` は重複を消さず並び順も保証しないが、append-only ログとは相性が良い。
-- `index.md`: セクション構造を持つため `merge=union` だと重複 entry が出やすい。対象外にして統合（rebase / merge）時に手で見る。
+- `index.md`: 両レーンが同じ箇所に行を足すと衝突するので、統合（rebase / merge）時に手で見る。
 - wiki page 本体 / `issue.md`: 意味的衝突になり自動マージ不可。同じ page を 2 レーンに触らせないレーン設計で守る側。
 
 レーン分けの判定軸はファイル衝突だけでなくユーザーの認知負荷も入れる。
 毛色の近い作業（例: skill ドキュメント現役化と worktree 運用試運転のような「運用メタ」同士）を並列にすると、ファイルが分かれていてもユーザーの頭の中で混線し、同じ SSOT を両レーンが触る事故も起きやすい。
 意味的に遠い作業同士を並列に置く。
 
-`merge=union` は git の merge / rebase が挟まる時だけ働き、同一作業ツリー内の同時編集には効かない点に注意する。
-本体の作業ツリーに、別の session が commit していない `log.md` の追記が残っていると、`merge=union` があっても merge は `Your local changes to the following files would be overwritten by merge` で止まる。
+本体の作業ツリーで、merge が触るファイルに別の session の commit していない変更が残っていると、merge は `Your local changes to the following files would be overwritten by merge` で止まる。
 本体の未 commit を stash してから merge し、pop で戻すと通る。
 worktree は `HEAD` から fresh checkout されるので、untracked / 未 commit の素材（`/lw-render` 対象の raw 等）は worktree に来ない。
 並列レーンに渡したい変更は先に commit してから worktree を切る。

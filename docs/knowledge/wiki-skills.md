@@ -216,7 +216,7 @@ citation を作れない場合: source を探す / claim を弱める / 削る�
 - 形式定義は `SCHEMA.md` 内（wiki-init skill が template として生成）
 - 過去エントリ書き換え禁止
 
-llm-wiki は 3 カラム化（type / 対象パス / 説明）に拡張、type も llm-wiki 独自を追加（[[lw-kit-詳細設計-log-index]] 参照）。
+llm-wiki-kit は `log.md` を置かない（[[lw-kit-詳細設計-index-board]]「log.md を置かない理由」）。
 
 ## wiki-lint の checks 一覧
 
@@ -310,7 +310,6 @@ wiki-skills は lowercase-hyphens slug 化、llm-wiki は日本語タイトル�
 
 - **動詞化**: `wiki-ingest` / `wiki-lint` を動詞名の skill にする（現在は `/lw-render` / `/lw-lint`）
 - **00_issues/ 中断点メモ追加**: wiki-skills には進行中メモがない（[[claude-obsidian]] の hot.md に相当するもの）
-- **log フォーマット 3 カラム化**: type / 対象パス / 説明（[[lw-kit-詳細設計-log-index]]）
 - **PDF 対応**: render skill に PDF page 指定を追加（[[llmwiki]] の `read` ツール参考）
 - **Iron Laws 検討**: [[karpathy-wiki]] の 4 条規律を llm-wiki の SCHEMA に組み込むか検討
 
@@ -319,5 +318,5 @@ wiki-skills は lowercase-hyphens slug 化、llm-wiki は日本語タイトル�
 - [[LLM-Wiki]]: パターン本体
 - Andrej-Karpathy: パターン提唱者
 - [[claude-obsidian]] / [[karpathy-wiki]] / [[llmwiki]]: 同パターンの別実装
-- [[lw-kit-詳細設計-log-index]]: llm-wiki での log 拡張
+- [[lw-kit-詳細設計-index-board]]: llm-wiki-kit が `log.md` を置かない理由
 - [[lw-kit-詳細設計-issue]]: 中断点メモ（wiki-skills にない要素）

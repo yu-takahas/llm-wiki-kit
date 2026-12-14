@@ -75,7 +75,7 @@ git worktree を並列開発に使うときコミュニティで定着してい�
   git が無視するファイル（`node_modules/` 等）だけが残っている worktree は、`-f` を付けずに remove できる。
   PR を remote で merge commit で取り込んだ場合は、本体の統合先を `git pull --ff-only` で remote に合わせてから `git branch -d` すると通った（合わせずに消した場合の挙動は未確認）。
 
-llm-wiki の SSOT（`log.md` を `merge=union`、`index.md` は手で見る）まわりの扱いは [[Claude-Code並列セッション運用]] の「llm-wiki での適用」を参照。
+llm-wiki の SSOT（`index.md` は統合時に手で見る）まわりの扱いは [[Claude-Code並列セッション運用]] の「llm-wiki での適用」を参照。
 
 ## worktree の繋がりと保守
 

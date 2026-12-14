@@ -12,8 +12,8 @@ updated: 2026-11-29
 # llm-wiki-kit の lw-create-issue skill 設計
 
 `/lw-create-issue` skill の設計書。
-手作業では「ファイルは作るが `1_issues.md` / `log.md` への登録を忘れる」非対称が起きる。
-これを起票 3 点セット（ファイル生成 + インデックス 3 ファイルへの登録 + `log.md` 追記）で塞ぐ。
+手作業では「ファイルは作るが `1_issues.md` への登録を忘れる」非対称が起きる。
+これを起票 2 点セット（ファイル生成 + インデックス 3 ファイルへの登録）で塞ぐ。
 **本ページは決定根拠のみを持つ。**
 手順・エラーハンドリング表・よくあるミスは `templates/.claude/skills/lw-create-issue/SKILL.md` が正本で、本ページに写さない。
 
@@ -28,7 +28,6 @@ graph LR
     skill -->|"作成"| issue[("00_issues/&lt;name&gt;.md")]
     skill -->|"登録"| board[("1_issues.md<br/>0_icebox.md")]
     board -->|"登録位置の決定"| skill
-    skill -->|"追記"| log[("log.md")]
 ```
 
 ## skill 名
@@ -53,7 +52,6 @@ global 化しない理由: 手順の中身が llm-wiki-kit 固有運用に密結
 
 - `00_issues/` のディレクトリ構造（WIP / `.10_todo/` / `.00_icebox/` 等）
 - `1_issues.md` の見出しとネストによる分類
-- `log.md` の `checkpoint` type 規約
 - 命名規則（`<project>-<subproject>-<verb>-<object>` kebab-case）
 
 他プロジェクトに持ち出してもこれらが無く意味をなさない。
@@ -90,18 +88,17 @@ description は日本語のまま維持する（`disable-model-invocation: true`
 よって `/lw-create-issue` が worktree の確認を持つと責務が重複する。
 kit の rules は worktree の案内を持たず、worktree の入口はシェル側の運用に委ねる。
 
-## 3 点セットの実行順と why
+## 2 点セットの実行順と why
 
 手順の並びと各手順の中身は `SKILL.md` の「Process」が正本。
-ここには、3 点セット（Write / 登録 / `log.md` 追記）の前に内容解釈と骨子確認を置く理由と、3 点セットを分けない理由だけを書く。
+ここには、2 点セット（Write / 登録）の前に内容解釈と骨子確認を置く理由と、2 点セットを分けない理由だけを書く。
 
 - 内容解釈を先に置くのは、骨子の入力（素材と配置先）を固めてから名前と登録位置を決めるため
 - 骨子確認を Write の前に置くのは、新規 issue ファイルが `pre-flight` 規約で骨子確認の必須対象だから。
   名前と登録位置もここで一緒に提示し、ユーザーは違和感があれば直すだけにする
-- `log.md` への追記を skill に含めるのは、ファイル作成を記録する規約（`CLAUDE.md` のターン終了前セルフチェック）の対象を、起票の中で済ませるため
 
-3 点セットを分割・後回しにしない設計にする。
-登録と `log.md` への追記を後回しにすると、ファイルだけ作られて `1_issues.md` と `log.md` に載らない状態が、手作業の時と同じように起きる。
+2 点セットを分割・後回しにしない設計にする。
+登録を後回しにすると、ファイルだけ作られて `1_issues.md` に載らない状態が、手作業の時と同じように起きる。
 
 ## 命名生成の判断
 

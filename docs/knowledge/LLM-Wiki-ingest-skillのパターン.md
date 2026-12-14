@@ -74,7 +74,7 @@ log は履歴記録、過去エントリは触らない、新エントリで上�
 
 4 実装すべて log.md は追記専用。[[llmwiki]] は `delete.py:8` の `_PROTECTED_FILES` で強制制約、[[karpathy-wiki]] は markdown + JSONL の二層追記専用。
 
-含意: llm-wiki は既に追記専用規約あり（[[lw-kit-詳細設計-log-index]]）。継続。
+含意: llm-wiki-kit は `log.md` 自体を置かない（[[lw-kit-詳細設計-index-board]]「log.md を置かない理由」）。
 
 ### 6. 「新規生成は無確認 / 既存変更は要確認」の二分原則
 
@@ -158,7 +158,7 @@ schema 定義は別ファイルに集約、SKILL.md からは「重複させる�
 5. 矛盾は frontmatter `contradictions:` に残す、ingest 中に解決しない → 工夫 4
 6. バックリンク走査必須、二重警告 → 共通 7 由来
 7. 影響範囲報告（参照元ページのリスト） → 工夫 8
-8. log / index は下書きのみ提示、ユーザーが追記判断 → llm-wiki 制約由来
+8. index は下書きのみ提示、ユーザーが追記判断 → llm-wiki 制約由来
 9. よくあるミス（Common Mistakes）セクション 4 項目以上 → 共通由来（wiki-skills の偏在パターン）
 10. 言い訳対戦表（llm-wiki 固有 4 項目） → 工夫 1
 11. 引用は本文内に書く軽量形式（例: `(raw セクション 2)`） → llm-wiki 流（工夫候補に直接対応なし）
@@ -181,7 +181,7 @@ schema 定義は別ファイルに集約、SKILL.md からは「重複させる�
 2. 時系列追記（`## YYYY-MM-DD 追記`）でセクションを増やす（共通 4 違反）
 3. 矛盾を見つけて消す、または無視する（`contradictions:` frontmatter に残さない）
 4. バックリンク走査を省略する（共通 7 違反）
-5. ユーザーのレビュー前に log / index へ追記する（llm-wiki 厳守事項違反）
+5. ユーザーのレビュー前に index へ追記する（llm-wiki 厳守事項違反）
 6. raw 原文を言い換えで済ます、自分の synthesis を書かない
 
 ## llm-wiki 流の工夫候補（4 実装からの組合せ）
@@ -225,7 +225,7 @@ schema 定義は別ファイルに集約、SKILL.md からは「重複させる�
 
 - [[LLM-Wiki]] — パターン本体
 - [[wiki-skills]] / [[claude-obsidian]] / [[karpathy-wiki]] / [[llmwiki]] — 各実装の詳細（「ingest skill 設計の深掘り」セクション参照）
-- [[lw-kit-詳細設計-log-index]] — log / index の更新タイミング
+- [[lw-kit-詳細設計-index-board]] — index と盤面の更新タイミング
 - [[Claude-Code-Skillの書き方]] — SKILL.md のベストプラクティス
 - [[lw-kit-詳細設計-CLAUDE.md]] — 同じ二段階 synthesis 階層の先例（concept = メモリ階層 / synthesis = CLAUDE.md 設計）
 - [[lw-kit-詳細設計-rules]] — rules の構成（schema 規約、重複させない）

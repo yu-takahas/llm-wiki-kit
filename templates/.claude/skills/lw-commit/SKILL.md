@@ -1,7 +1,7 @@
 ---
 name: lw-commit
 effort: medium
-description: commit という区切りで「issue 最新化 + 状態遷移 + 1_issues / 2_done + log / index + add + commit」を一括で実行する skill。手動 /lw-commit のみ起動。
+description: commit という区切りで「issue 最新化 + 状態遷移 + 1_issues / 2_done + index + add + commit」を一括で実行する skill。手動 /lw-commit のみ起動。
 argument-hint: "[--fixed|--faded] [issue 名（複数可） / 補足メモ]"
 allowed-tools:
   [
@@ -27,7 +27,7 @@ commit というユーザーが起動する区切りに、issue の最新化確�
 ## Process 概観
 
 ```text
-1. issue 最新化 → 2. log / index を追記して git add → 3. commit（permit gate） → 完了報告
+1. issue 最新化 → 2. index を更新して git add → 3. commit（permit gate） → 完了報告
 ```
 
 観察の反映（page / memory への書き込み）は `/lw-retro` が持つ。本 skill は畳む（活用）に専念する。
@@ -82,11 +82,10 @@ commit 前に issue を最新化する。
 指示が無いのに FIXED / FADED 化しない。
 要否が出た場合は判断してユーザーに確認するところまで（`.claude/rules/issue.md`「ユーザー確認」セクション）。
 
-### 2. log / index を追記して git add
+### 2. index を更新して git add
 
-このコミットに含む Edit / Write / mv / rm を `log.md` に 1 行追記する（append-only、過去エントリは触らない）。
-`30_wiki/` / `40_project/` の page 増減 / rename があれば `index.md` も更新する。
-記入の具体は `.claude/rules/log-index.md` が正本。確認のタイミングは `.claude/CLAUDE.md`「ターン終了前セルフチェック」セクションに従う。
+`30_wiki/` / `40_project/` の page 増減 / rename があれば `index.md` を更新する。
+記入の具体は `.claude/rules/index-board.md` が正本。確認のタイミングは `.claude/CLAUDE.md`「ターン終了前セルフチェック」セクションに従う。
 
 そのうえで `git status` で対象を確認し、関連ファイルを明示列挙して `git add` する。
 `git add -A` / `git add .` は使わない（無関係な未追跡ファイルを巻き込まないため）。
@@ -109,11 +108,11 @@ message の確定ルール:
 - project の決め方（主旨優先、変更数で上書きしない）:
   - 案件・シリーズ主導 → その案件 / シリーズのサブディレクトリ名（`40_project/<案件>/` 等）
   - 汎用作業 → ナンバリングディレクトリ名から数字を落とす（`30_wiki/` → `wiki` / `10_raw/` → `raw`）
-  - ルートファイル（`index.md` / `log.md` / `1_issues.md` 等）→ ワークスペース名
+  - ルートファイル（`index.md` / `1_issues.md` 等）→ ワークスペース名
   - 主旨が判然とせず複数にまたがる時のみ、変更数が最多の project
 - `Co-Authored-By:` trailer は message に書かない（方針として付けない。根拠は設計書「trailer を付けない」セクション）
 
-commit 後、3 ステップの結果を 1 行にまとめて完了報告を 1 回出す（例: 「issue 最新化: 済み / log・index: 追記 / commit: `<hash>` `<message>`」）。
+commit 後、3 ステップの結果を 1 行にまとめて完了報告を 1 回出す（例: 「issue 最新化: 済み / index: 更新 / commit: `<hash>` `<message>`」）。
 
 ## エラーハンドリング
 
@@ -133,13 +132,12 @@ commit 後、3 ステップの結果を 1 行にまとめて完了報告を 1 �
 
 不変条件は「必須動作」が正本。ここは必須動作の裏返しでない固有の手順違反だけを挙げる。
 
-1. `log.md` の過去エントリを編集する（append-only 違反、ステップ 2）
-2. staged ファイルにパス参照（`30_wiki/Foo.md` 等）が残っている（CLAUDE.md「文書規約」の `[[link]]` 規約違反。commit 前に気づいたらユーザーに報告する。page の修正は本 skill の範囲外）
+1. staged ファイルにパス参照（`30_wiki/Foo.md` 等）が残っている（CLAUDE.md「文書規約」の `[[link]]` 規約違反。commit 前に気づいたらユーザーに報告する。page の修正は本 skill の範囲外）
 
 ## 必須動作
 
 - 完了報告を 1 回出す（個別ステップの「該当なし」報告は出さない）
 - add（2）と commit（3）は別ステップ（permit gate 維持）
 - trailer は手書きしない（方針として付けない）
-- `/lw-commit` が触ってよいのは issue（ステップ 1 の 3 項目に限る。更新は `/lw-update-issue` の手順に従う）/ `1_issues.md` / `2_done.md` / `log.md` / `index.md` まで（commit フローに閉じる。page / memory への反映は `/lw-retro` の責務）
+- `/lw-commit` が触ってよいのは issue（ステップ 1 の 3 項目に限る。更新は `/lw-update-issue` の手順に従う）/ `1_issues.md` / `2_done.md` / `index.md` まで（commit フローに閉じる。page / memory への反映は `/lw-retro` の責務）
 - 状態遷移は指示があるときだけ（`--fixed` / `--faded` または同義の自然文）。自発的に閉じない

@@ -39,7 +39,7 @@ Claude が着手の前に通すゲートを定める。
 自走 OK（骨子確認不要）:
 
 - 既存ファイルへの軽微な Edit / 行追記
-- `log.md` / `index.md` の追記（CLAUDE.md ターン終了前セルフチェック準拠）
+- `index.md` の追記（CLAUDE.md ターン終了前セルフチェック準拠）
 - frontmatter `updated:` 更新
 - bulk 機械処理（`sed` 一括置換、`git mv` 等で個別ファイル内容に踏み込まないもの）
 - `tmp` / worktree 内の一時ファイル

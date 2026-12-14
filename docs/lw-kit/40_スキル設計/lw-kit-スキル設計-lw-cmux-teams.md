@@ -116,7 +116,7 @@ advisor のモデルに fable を選んだ理由: 考え込まなくても賢い
 - モデル既定 sonnet / advisor は fable: コスト最適化。opus はユーザー明示指示時のみ
 - 引数なし時に lead がタスクを決めない: 2026-05-22 の事故（文脈推測でタスクを勝手作成）の再発防止
 - 二次委譲禁止: 同事故の派生（ユーザーが lead に直接依頼した作業を worker に回した）の再発防止
-- 触らないファイルリスト: briefing に記載が無いまま worker 4 名が log.md / index.md を更新した事故の再発防止。fresh-context の teammate は CLAUDE.md のセルフチェックに従って正しく動くので、触らせたくないファイルは briefing 側で明示しないと止まらない
+- 触らないファイルリスト: briefing に記載が無いまま worker 4 名が当時あった log.md と index.md を更新した事故の再発防止。fresh-context の teammate は CLAUDE.md のセルフチェックに従って正しく動くので、触らせたくないファイルは briefing 側で明示しないと止まらない
 - 一時 subagent の name なし spawn: `name` の有無が teammate（管理対象・SendMessage 宛先）と使い捨て subagent の境界になるため。name 付きで呼ぶと teammate 化する
 - briefing に報告経路を書く: teammate のプレーンテキスト出力は lead に届かず、`SendMessage` を呼ばないと報告にならない。書かないと teammate は報告したつもりで待機し、lead 側には idle 通知だけが届く。idle は報告の不在を意味しないので、この状態は催促でも判別できない
 - briefing に終了状態を測定可能な形で書く: 測定できない条件だと teammate 側の解釈で完了が決まる。ただし測定可能なだけでは足りず、件数を数える型の条件はその語そのものを話題にしている箇所が残ると破綻する。2026-05-27 の事故で実際に起きた形（破綻条件の書き方は SKILL.md が持つ）

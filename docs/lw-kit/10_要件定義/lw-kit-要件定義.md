@@ -77,7 +77,7 @@ LLM Wiki を始めるためのスターターキット(skills / rules / wiki 規
 
 ### 規約一式
 
-wiki schema / wiki スタイル / project 規約 / issue 規約 / log・index 運用を提供する。
+wiki schema / wiki スタイル / project 規約 / issue 規約 / index と盤面の運用を提供する。
 
 ### knowledge
 

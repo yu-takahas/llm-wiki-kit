@@ -1,15 +1,15 @@
 ---
 name: lw-create-issue
 effort: medium
-description: issue を起票する（内容解釈 → 名前・骨子の自動生成 → ファイル生成 / 1_issues.md 登録 / log.md 追記の 3 点セット反映）。ユーザーが明示的に /lw-create-issue を呼んだ時のみ起動。
+description: issue を起票する（内容解釈 → 名前・骨子の自動生成 → ファイル生成 / 1_issues.md 登録の 2 点セット反映）。ユーザーが明示的に /lw-create-issue を呼んだ時のみ起動。
 argument-hint: "<まとめる指示 / 貼り付けテキスト> [wip|icebox]"
-allowed-tools: [Read, Edit, Write, Glob, "Bash(find:*)", "Bash(wc:*)"]
+allowed-tools: [Read, Edit, Write, Glob, "Bash(find:*)"]
 disable-model-invocation: true
 ---
 
 # lw-create-issue
 
-issue の起票（ファイル生成 + `1_issues.md` 登録 + `log.md` 追記）を 3 点セットで確実に行う skill。
+issue の起票（ファイル生成 + `1_issues.md` 登録）を 2 点セットで確実に行う skill。
 設計判断の why は `$KIT/docs/lw-kit/40_スキル設計/lw-kit-スキル設計-lw-create-issue.md`、本ファイルは実行手順の how。
 
 入力: `$ARGUMENTS` はまとめる指示（「↑の内容をまとめといて」等）または貼り付けテキスト。
@@ -18,7 +18,7 @@ issue の起票（ファイル生成 + `1_issues.md` 登録 + `log.md` 追記）
 ## Process 概観
 
 ```text
-1. 内容解釈 → 2. 骨子生成 + ユーザー確認 → 3. Write → 4. 登録 → 5. log.md 追記
+1. 内容解釈 → 2. 骨子生成 + ユーザー確認 → 3. Write → 4. 登録
 ```
 
 肝はユーザーが名前を提案しない前提で動くこと。
@@ -41,7 +41,7 @@ Claude が内容から名前・骨子・配置を組み立てて提示し、ユ�
 - 見出しと、その下のネストの形は、登録先（`1_issues.md` / `0_icebox.md`）の実物が正本
 - `.claude/rules/pre-flight.md` の骨子確認ルールに従う
 
-## Process（5 ステップ）
+## Process（4 ステップ）
 
 ### 1. 内容解釈
 
@@ -109,11 +109,6 @@ issue が何のための作業か（主目的）で、どの行為に当たる�
 - デフォルト / `wip` 検出時: `1_issues.md` に追記する
 - `icebox` 検出時: `0_icebox.md` に追記する（`1_issues.md` には書かない）
 
-### 5. log.md 追記
-
-- `wc -l log.md` で行数を取り、その行数を offset にして `log.md` の末尾を Read する（Read で `.claude/rules/log-index.md` がロードされ、末尾の確認も兼ねる）
-- Edit で末尾に `checkpoint` エントリを追記する（append-only、過去エントリは触らない）
-
 ## エラーハンドリング
 
 | ケース                                                      | 方針                                                                                            |
@@ -136,4 +131,4 @@ issue が何のための作業か（主目的）で、どの行為に当たる�
 
 - 骨子確認を経ずに Write しない（`pre-flight` 必須対象）
 - 配置先はキーワード（`wip` / `icebox`）の明示がない限り TODO をデフォルトにする
-- `/lw-create-issue` は Write 対象の issue ファイル、`1_issues.md` / `0_icebox.md`、`log.md` 以外のファイルに触らない（起票フローに閉じる）
+- `/lw-create-issue` は Write 対象の issue ファイル、`1_issues.md` / `0_icebox.md` 以外のファイルに触らない（起票フローに閉じる）

@@ -97,7 +97,7 @@ Obsidian の振る舞いとも一致する:
 ## 本文の制約
 
 wiki page は永続的な知識を保持する。
-流動的な来歴・出典・時系列は本文ではなく frontmatter `sources:` / `log.md` / issue / commit に分離する。
+流動的な来歴・出典・時系列は本文ではなく frontmatter `sources:` / issue / commit に分離する。
 
 ### 出典を書かない
 

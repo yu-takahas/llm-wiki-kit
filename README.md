@@ -114,7 +114,7 @@ Obsidian があれば `[[link]]` を GUI で辿れます。
 - `/lw-create-issue` — 作業を issue として起票する
 - `/lw-update-issue` — 進捗・中断点・TODO を issue に書き込む（`--fixed` / `--faded` で閉じるところまで）
 - `/lw-retro` — 気づいたことを `50_feedback/` や wiki に記録する（記録前に確認を求めます）
-- `/lw-commit` — issue を最新化し、`log.md` と `index.md` を更新して commit する（`--fixed` / `--faded` で閉じるところまで）
+- `/lw-commit` — issue を最新化し、`index.md` と盤面を更新して commit する（`--fixed` / `--faded` で閉じるところまで）
 
 **ナレッジ蓄積** — 外部の情報を調べて wiki にする
 

@@ -4,7 +4,7 @@ tags: [llm-wiki-kit, render, skill-design, synthesis]
 sources:
   - "[[LLM-Wiki-ingest-skillのパターン]]"
   - "[[Claude-Code-Skillの書き方]]"
-  - "[[lw-kit-詳細設計-log-index]]"
+  - "[[lw-kit-詳細設計-index-board]]"
   - "[[プロンプト設計原則]]"
   - "[[lw-kit-詳細設計-issue]]"
   - conversation
@@ -74,7 +74,6 @@ skill 名だけでなく動作概念としても「render」を使う（`/lw-ren
 最小権限の原則([[Claude-Code-Skillの書き方]]「allowed-tools」セクション)に従い、Process で実際に必要なものに絞っている。
 汎用 `Bash` は使わない(`rm` / `mv` / `git` 等まで暗黙に許可されてしまう)。
 `Bash(wc:*)` を入れた理由: 本文長 / 行数は Read 後の文字列計測でも代替可だが、`wc` の方が確定的で実装が短い。
-`Bash(tail:*)` を入れた理由: Process 9 の log.md 追記が append-only で、rule が追記前の末尾確認を要求する。log.md は数千エントリまで育つので Read で全体を読む代替は重い。
 具体的な用途は SKILL.md を参照。
 
 ## SKILL.md の構造設計
@@ -110,15 +109,15 @@ raw に明示されていない上位概念を entity 化する場合も、こ�
 採用したら公式ドキュメント等で内容を調べてから書く。
 推測で本文を書くと、raw にも一次情報にも根拠がない記述が wiki に入る。
 
-## log / index を skill 側で更新する理由
+## index を skill 側で更新する理由
 
-render 完了後、同じセッションで log.md / index.md を更新する。
-ユーザーの指示を待たず、CLAUDE.md のターン終了前セルフチェック準拠で追記する。
+render 完了後、同じセッションで index.md を更新する。
+ユーザーの指示を待たず、CLAUDE.md のターン終了前セルフチェック準拠で更新する。
 
 同タイミングで case root(`40_project/<案件>/<案件>.md`)の「関連 raw」セクションの状態ラベルも切り替える。
 
-当初は「skill は log.md / index.md に触らない、lead が自走更新する」と書いていた。
-当時の用語集の `lead` はメインの Claude Code セッションを指していたが、この表現が「ユーザーが更新する」と読まれ、render 後に log / index が更新されない事故が起きた。
+当初は「skill は当時あった log.md と index.md に触らない、lead が自走更新する」と書いていた。
+当時の用語集の `lead` はメインの Claude Code セッションを指していたが、この表現が「ユーザーが更新する」と読まれ、render 後に index が更新されない事故が起きた。
 更新の責務は CLAUDE.md のターン終了前セルフチェックが持っており、[[lw-kit-スキル設計-lw-commit]] のステップ 2 も同じ立場を取る。
 
 ## 引用は frontmatter sources で完結させる
@@ -204,12 +203,12 @@ skill が触らないのは raw 元ファイルのみ。
 
 新 entity 群（[[Dynamic-Context-Injection]] / [[context-fork]] / [[Sub-Agent]] / [[Claude-Code-Hook]]）について、render skill では採用しなかった理由を記録する。
 
-| 機能                          | 不採用理由                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [[Dynamic-Context-Injection]] | raw は path 引数で指定、起動時の動的シェル実行は不要。`!`ls 10_raw/`` 等のメニュー化案も考えられるが、議論ステップでユーザーが明示指定する設計なので冗長     |
-| [[context-fork]]              | 議論ステップでユーザーとの対話が必須、fork すると親会話履歴を失って対話が成立しない。inline 実行が前提                                                       |
-| [[Sub-Agent]]                 | 矛盾保持判断 / バックリンク per-file 確認は Claude 自身が担う、Sub Agent に委譲すると判断ループが分断される。空 context Sub Agent も会話履歴を失うので不可   |
-| [[Claude-Code-Hook]]          | enforcement が必要なら検討余地あり（`PostToolUse` で log.md 自動追記 / `Stop` で影響範囲レポート差し込み等）、現状は手動のユーザー確認に集中。将来の拡張候補 |
+| 機能                          | 不採用理由                                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [[Dynamic-Context-Injection]] | raw は path 引数で指定、起動時の動的シェル実行は不要。`!`ls 10_raw/`` 等のメニュー化案も考えられるが、議論ステップでユーザーが明示指定する設計なので冗長   |
+| [[context-fork]]              | 議論ステップでユーザーとの対話が必須、fork すると親会話履歴を失って対話が成立しない。inline 実行が前提                                                     |
+| [[Sub-Agent]]                 | 矛盾保持判断 / バックリンク per-file 確認は Claude 自身が担う、Sub Agent に委譲すると判断ループが分断される。空 context Sub Agent も会話履歴を失うので不可 |
+| [[Claude-Code-Hook]]          | enforcement が必要なら検討余地あり（`Stop` で影響範囲レポート差し込み等）、現状は手動のユーザー確認に集中。将来の拡張候補                                  |
 
 ## 保守規律
 
@@ -220,7 +219,7 @@ skill が触らないのは raw 元ファイルのみ。
 
 - [[LLM-Wiki-ingest-skillのパターン]] — 4 実装横断のパターン。本設計はこの 12 要件を出発点にした
 - [[Claude-Code-Skillの書き方]] — SKILL.md 一般論
-- [[lw-kit-詳細設計-log-index]] — log / index 更新トリガー
+- [[lw-kit-詳細設計-index-board]] — index 更新トリガー
 - [[lw-kit-詳細設計-issue]] — issue から永続知識を wiki へ移す動線の出発点
 - [[プロンプト設計原則]] — 本設計書の各判断の上位原則
 - [[赤ずきんの原則]] / [[Lost-in-the-Middle]] / [[Chain-of-Thought]] / [[Self-Refine]] / [[CO-STAR]] / Boris-Cherny / [[Progressive-Disclosure]] — 設計判断の根拠（個別 entity）

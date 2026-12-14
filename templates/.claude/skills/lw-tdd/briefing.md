@@ -109,7 +109,7 @@ lead が subagent を dispatch する際の briefing テンプレート。
 以下のファイルは Edit / Write 禁止:
 
 - `00_issues/` 配下
-- `log.md` / `index.md` / `1_issues.md` / `2_done.md`
+- `index.md` / `1_issues.md` / `2_done.md`
 - `40_project/` 配下
 - `.claude/` 配下
 - <追加の編集禁止ファイル>
