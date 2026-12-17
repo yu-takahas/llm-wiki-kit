@@ -6,8 +6,7 @@ paths:
 # issue
 
 `00_issues/<name>.md` は進行中タスクの中断点メモ（git ブランチ + issue tracker 代替）。
-issue は状態管理・内部構造・閉じ方にルールがあり、逸脱すると知識の書き戻し漏れや状態の不整合が起きるため rule 化している。
-起票の導線は `/lw-create-issue` が持ち、本 rule は既存 issue を開いた時にロードされる。「作成」を末尾に置いているのはこのため。
+issue は起票・状態管理・内部構造・閉じ方にルールがあり、逸脱すると知識の書き戻し漏れや状態の不整合が起きるため rule 化している。
 
 ## 状態管理
 
@@ -20,6 +19,36 @@ issue は状態管理・内部構造・閉じ方にルールがあり、逸脱�
 | ICEBOX | `00_issues/.00_icebox/` |
 | FIXED  | `00_issues/.90_fixed/`  |
 | FADED  | `00_issues/.99_faded/`  |
+
+## 作成
+
+issue の名前・骨子・盤面での登録位置は、Claude が素材（起票を頼まれた時の会話・貼り付けたテキスト・指定されたファイル）から決めて、骨子確認（`.claude/rules/pre-flight.md`）でまとめて見せる。
+名前はユーザーに聞かない（ユーザーは名前を提案せず、見せた名前に違和感があれば直す）。
+配置先はユーザーの指定に従い、指定が無ければ TODO にする（WIP / ICEBOX は指定された時だけ使う）。
+素材のうち、いま考えていることは 💧、次にやることは 🌂、作業の分解は ☔ に置く。
+骨子を組む前に、登録先（TODO / WIP は `1_issues.md`、ICEBOX は `0_icebox.md`）を Read する。
+登録位置の決め方は、そこでロードされる `.claude/rules/index-board.md` が持つ。
+Write と盤面への登録は同じターンで済ませる（登録を後に回すと、ファイルだけあって盤面に載らない issue が残る）。
+
+名前と frontmatter は次のとおり。
+
+- ファイル名: `<プロジェクト>-<サブプロジェクト>-<動詞>-<対象>`、kebab-case、日付プレフィックスなし
+  - プロジェクト: ワークスペース名 / 案件名。どちらにも当てはまらない場合は `_` prefix を付けた bare-name（例: `_research-thinking-style-profile.md`）
+  - サブプロジェクト / 動詞: 既存 issue で使われている語彙を探し、合うものがあればそれを使う。なければ新しく作る。サブプロジェクトは、プロジェクトに下位の区分が無ければ省く
+  - 対象: 具体物
+- 命名前に `find 00_issues -name "*.md"` で既存の名前を確認し、語彙を拾い、名前の重複を避ける（名前はワークスペース全体で一意なので、重なったら上書きせず別の名前を見せ直す。`find` は `.10_todo/` 等の dot ディレクトリも拾う。`Glob` は native build のツール一覧に無く、あっても 100 件で打ち切られて直下の WIP が出力から漏れる）
+- frontmatter は issue 固有スキーマ（`related` / `source` / `created` / `tags`）
+- `created` は起票日（`YYYY-MM-DD`）、`tags` はフロー配列（例 `[lw-kit, ops]`）で書く
+- `source` は issue を切り出したきっかけを 1 文で書く（どの作業・レビュー・会話から出たか）
+
+`related` は配列で、要素は次のいずれか。
+
+- `"[[page-title]]"` — issue / wiki page への wikilink。YAML で `[[` は配列開始と衝突するため引用符必須。issue は状態ディレクトリ移動でパスが変わるので、issue 間参照は wikilink にする
+- `<path>` — 非 wiki ファイルへのパス（`.claude/rules/issue.md` / `README.md` / `lefthook.yml` 等、wikilink で解決できないもの）
+- `<directory>/` — ディレクトリ参照（`10_raw/<案件>/` / `90_reports/weekly/` 等、末尾 `/`）
+
+`wiki.md` の `sources` と使い分ける。
+`sources` は出典（raw パス / URL / `conversation`）、`related` は作業上の関連物（他の issue / 設計書 / 設定ファイル）。
 
 ## ファイル内部構造
 
@@ -241,22 +270,3 @@ Claude は自発的に issue を FIXED / FADED にしない。
 
 追記した時はユーザーに報告する。
 黙って別 issue の中身が増えると、ユーザーが認識しないまま作業範囲が広がる。
-
-## 作成
-
-- ファイル名: `<プロジェクト>-<サブプロジェクト>-<動詞>-<対象>`、kebab-case、日付プレフィックスなし
-  - プロジェクト: ワークスペース名 / 案件名。どちらにも当てはまらない場合は `_` prefix を付けた bare-name（例: `_research-thinking-style-profile.md`）
-  - サブプロジェクト / 動詞: 既存 issue で使われている語彙を探し、合うものがあればそれを使う。なければ新しく作る。サブプロジェクトは、プロジェクトに下位の区分が無ければ省く
-  - 対象: 具体物
-- 命名前に `find 00_issues -name "*.md"` で既存の名前パターンを確認する（`.10_todo/` 等の dot ディレクトリも拾う。`Glob` は native build のツール一覧に無く、あっても 100 件で打ち切られて直下の WIP が出力から漏れる）
-- frontmatter は issue 固有スキーマ（`related` / `source` / `created` / `tags`）
-- `source` は issue を切り出したきっかけを 1 文で書く（どの作業・レビュー・会話から出たか）
-
-`related` は配列で、要素は次のいずれか。
-
-- `"[[page-title]]"` — issue / wiki page への wikilink。YAML で `[[` は配列開始と衝突するため引用符必須。issue は状態ディレクトリ移動でパスが変わるので、issue 間参照は wikilink にする
-- `<path>` — 非 wiki ファイルへのパス（`.claude/rules/issue.md` / `README.md` / `lefthook.yml` 等、wikilink で解決できないもの）
-- `<directory>/` — ディレクトリ参照（`10_raw/<案件>/` / `90_reports/weekly/` 等、末尾 `/`）
-
-`wiki.md` の `sources` と使い分ける。
-`sources` は出典（raw パス / URL / `conversation`）、`related` は作業上の関連物（他の issue / 設計書 / 設定ファイル）。

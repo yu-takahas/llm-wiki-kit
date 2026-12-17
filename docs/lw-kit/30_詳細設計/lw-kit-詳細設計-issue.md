@@ -7,7 +7,7 @@ sources:
   - "[[チェーホフの銃の誤謬]]"
   - "[[プロンプト設計原則]]"
 created: 2026-05-14
-updated: 2026-11-29
+updated: 2026-12-17
 ---
 
 # llm-wiki-kit の issue
@@ -16,7 +16,7 @@ llm-wiki-kit における進行中タスクの中断点メモの置き場。
 ルート直下の `00_issues/` ディレクトリにタスク単位のファイルを置く。
 
 **本ページは決定根拠のみを持ち、規定の文を写さない。**
-状態管理の表・ファイル内部構造・🪣 経緯の書き方・命名手順・完了時の規律・派生作業の記録先は `templates/.claude/rules/issue.md` が、一覧への登録と転記の手順は `templates/.claude/skills/` の `lw-create-issue` と `lw-commit` が持つ。
+状態管理の表・ファイル内部構造・🪣 経緯の書き方・命名手順・完了時の規律・派生作業の記録先は `templates/.claude/rules/issue.md` が、一覧への登録の規約は `templates/.claude/rules/index-board.md` が、閉じた時の転記の手順は `templates/.claude/skills/lw-commit/SKILL.md` が持つ。
 「🪣 経緯」セクションが本ページの半分近くを占めるのは、運用で失敗が出て規定の改訂を重ねてきた領域だから。
 
 ## 動機
@@ -72,6 +72,9 @@ WIP から ICEBOX へ戻す経路もある（進められなくなった issue �
 
 どのプロジェクトにも属さない issue には `_` prefix を付ける。
 「プロジェクトなしが意図的」であることを明示するマーカーで、命名を後回しにした結果と区別できる。
+
+名前の入力はユーザーに求めない。
+Claude が内容から決めて骨子と一緒に見せ、ユーザーは違和感があればその場で直す。
 
 各要素の決め方と確認手順は `templates/.claude/rules/issue.md`「作成」が持つ。
 
@@ -326,7 +329,7 @@ guide の区切りのうち終端に `/lw-commit` の手続き行を持つもの
 見出しの下をネストにするのは `1_issues.md` と `0_icebox.md` だけで、`2_done.md` は見出しの下をフラットに並べる。
 `2_done.md` は終わったものの記録で、同じ主題を隣り合わせて見る用途が無いため。
 カテゴリとネストの根拠は下の 2 つのセクションが持つ。
-一覧への登録の手順は `templates/.claude/skills/lw-create-issue/SKILL.md` が、閉じた issue の転記と親の行の削除の手順は `templates/.claude/skills/lw-commit/SKILL.md` が持つ。
+一覧への登録の規約は `templates/.claude/rules/index-board.md`「盤面への登録」が、閉じた issue の転記と親の行の削除の手順は `templates/.claude/skills/lw-commit/SKILL.md` が持つ（登録を rule に置く理由は [[lw-kit-詳細設計-index-board]]「起票時の登録」）。
 
 ### カテゴリ
 

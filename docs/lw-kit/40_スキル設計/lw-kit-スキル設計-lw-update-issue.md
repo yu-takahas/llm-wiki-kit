@@ -3,11 +3,10 @@ type: synthesis
 tags: [llm-wiki-kit, skill-design, issue, update-issue, synthesis]
 sources:
   - conversation
-  - "[[lw-kit-スキル設計-lw-create-issue]]"
   - "[[lw-kit-スキル設計-lw-commit]]"
   - "[[lw-kit-詳細設計-issue]]"
 created: 2026-07-08
-updated: 2026-11-27
+updated: 2026-12-17
 ---
 
 # llm-wiki-kit の update-issue skill 設計
@@ -35,7 +34,7 @@ graph LR
 
 `/lw-update-issue`。
 `lw-` prefix で llm-wiki-kit skill 群と揃い、`update` で「既存 issue の更新」が名前で分かる。
-`/lw-create-issue`（起票）と `/lw-commit`（区切り）と並ぶ、issue ライフサイクルのファミリーの 1 つ。
+起票の規約（`templates/.claude/rules/issue.md`「作成」）と `/lw-commit`（区切り）と並ぶ、issue ライフサイクルの 1 つ。
 
 ## 🪣 経緯が無い issue への自動追加
 
@@ -165,7 +164,7 @@ global 化しない理由: 手順の中身が llm-wiki-kit 固有運用に密結
 ## 許可ツールの最小化
 
 Write を持たない理由: 本 skill は既存 issue ファイルの更新に閉じる。
-新規ファイル作成は `/lw-create-issue` の責務。
+新規ファイルの作成は起票の規約（`templates/.claude/rules/issue.md`「作成」）が持つ。
 `grep` / `find` を持つのは、候補ごとの同じ issue 内の重複照合、参照先の実在確認、自己報告の行数計測を機械に任せるため。
 行数を LLM に自力で数えさせない。
 `date` を `LANG=` 付きの形で許可リストに書くのは、曜日を日本語で出す呼び方に前方一致で合わせる必要があるため。
@@ -240,7 +239,7 @@ issue の更新ロジックの正本は `/lw-update-issue`。
 ### 未追跡の issue は `/lw-commit` 側に回す
 
 `git mv` は追跡下にないファイルで失敗する。
-`/lw-create-issue` は git を触らないので、起票直後の issue は必ず未追跡にあり、その場で切ってその場で閉じる短命な issue が確実にこの経路を通る。
+起票は git を触らないので、起票直後の issue は必ず未追跡にあり、その場で切ってその場で閉じる短命な issue が確実にこの経路を通る。
 
 本 skill には `git add` を足さない。
 回復手段を持たせると更新フローに git の状態を作る操作が入り、「対象 issue 以外に触らない」で閉じている輪郭がぼやける。
@@ -296,5 +295,4 @@ issue のライフサイクルは、frontmatter の `created:` と `git mv` の�
 
 - [[lw-kit-詳細設計-issue]] — issue 概念 + 内部構造の根拠、🪣 経緯の規定の根拠の正本
 - [[lw-kit-スキル設計-lw-commit]] — `/lw-commit` step 1 が issue 最新化を持つ、責務の境界
-- [[lw-kit-スキル設計-lw-create-issue]] — 設計書の型 + 起票側の対（create / update の責務分担）
 - [[lw-kit-アーキテクチャ設計]] — ライフサイクルファミリーでの位置づけ
