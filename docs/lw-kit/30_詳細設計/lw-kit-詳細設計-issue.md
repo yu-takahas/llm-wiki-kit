@@ -7,7 +7,7 @@ sources:
   - "[[チェーホフの銃の誤謬]]"
   - "[[プロンプト設計原則]]"
 created: 2026-05-14
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # llm-wiki-kit の issue
@@ -143,8 +143,9 @@ guide（`00_issues/.guide/`）はタスク種別ごとに「毎回やること�
 
 ## 🪣 経緯
 
-いつ書くか・何を書くか・書式の規定は `templates/.claude/rules/issue.md` が持ち、本セクションはその根拠を持つ。
-規定を手順に落とす仕組み（洗い出しと選別の分割、走査、言い訳対戦表、重複の機械検出、自己報告）の根拠は [[lw-kit-スキル設計-lw-update-issue]] が持つ。
+いつ書くかと書式の規定は `templates/.claude/rules/issue.md` が、何を書くか・二重記帳・書いた後の直し方の規定は `templates/.claude/skills/lw-update-issue/SKILL.md`「🪣 に何を書くか」が持ち、本セクションはその根拠を持つ。
+後の 3 つを skill に置くのは、🪣 を書く時はどのきっかけでも SKILL.md を読むので、issue を開くたびにロードされる rule に置く必要が無いため。
+規定を手順に落とす仕組み（洗い出しと選別の分割、走査、重複の機械検出、自己報告）の根拠は [[lw-kit-スキル設計-lw-update-issue]] が持つ。
 
 どのきっかけで書くときも、書き方は `/lw-update-issue` の手順に従う。
 区切りの終わりとユーザーの指示で書くときは、その `SKILL.md` を読んで同じ手順で書く。

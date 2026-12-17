@@ -3,6 +3,8 @@ type: concept
 tags: [claude-code, skill, SKILL.md, best-practice]
 sources:
   - https://code.claude.com/docs/en/skills
+  - https://code.claude.com/docs/en/permission-modes
+  - https://code.claude.com/docs/en/permissions
   - https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
   - "[[探索・活用ジレンマ]]"
   - https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/prompting-claude-opus-5
@@ -13,7 +15,7 @@ sources:
   - https://code.claude.com/docs/en/tools-reference
   - https://github.com/anthropics/claude-code/issues/52121#issuecomment-5305265243
 created: 2026-02-11
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # Claude Code Skill の書き方
@@ -31,7 +33,7 @@ skill のロードタイミングや CLAUDE.md / rules との使い分けは [[C
 
 - 新規 skill 設計時のトリガー: 「やること多すぎ」と感じたら、探索フェーズと活用フェーズが両方含まれていないかを問い、含まれていれば分割をユーザーに提案する
 - 既存 skill のリファクタ時も同じ基準で「分けたほうがよくないか」と提案する
-- 事例: `/lw-commit`（活用）に「ちゃんと反映やりきったか」「リファクタ要否」（探索）を同居させたところ、探索側が毎回「該当なし」で終わった → `/lw-retro` を別 skill に分離して解消
+- 事例: `/lw-commit`（活用）に「ちゃんと反映やりきったか」「リファクタ要否」（探索）を同居させたところ、探索側が毎回「該当なし」で終わった → `/lw-retro` を別 skill に分離して解消（その後、書き戻しを作業中のその場で行う運用に移り、`/lw-retro` は廃止した）
 - 例外: 探索 → 活用が必ず連続発火し結果を直接消費するケース（review → fix の [[Self-Refine]] 型）は、1 skill 内で見出し分離（`## 探索` / `## 活用`）+ 引数 flag による mode 切替（`--fix` 等）で代替可。
   連続発火しないなら、分割せず、活用側の記述を skill から外す（修正しない skill が fix の話を持つ必要はない）
 
@@ -95,7 +97,7 @@ my-skill/
 名詞句（`pdf-processing`）や動詞形（`process-pdfs`）も許容される。
 避けるのは曖昧な名前（`helper` / `utils` / `tools`）と広すぎる名前（`documents` / `data` / `files`）。
 
-kit は `lw-` prefix で統一し、名前の形は動詞形（`lw-render` / `lw-commit`）と名詞句（`lw-retro` / `lw-doc-review`）が混在する。
+kit は `lw-` prefix で統一し、名前の形は動詞形（`lw-render` / `lw-commit`）と名詞句（`lw-doc-review` / `lw-code-review`）が混在する。
 prefix は bundled skill との衝突回避も兼ねる（「配置場所」セクション参照）。
 
 ## 配置場所
@@ -213,6 +215,10 @@ context に積まれない以上、description を英語化する実利もない
 
 `allowed-tools` は、skill の起動中に確認なしで使えるツールの事前許可で、使えるツールを制限するものではない。
 列挙しなかったツールも、permission settings に従って呼べる。
+列挙から外しても、確認が出るのは permission mode が確認を出す設定の時だけになる。
+auto mode では、allow / ask / deny の規則に当たらないコマンドを分類器が判定し、通常の `git commit` のような操作は確認なしで通る。
+確認を必ず出したいコマンドは settings の `permissions.ask` に置く。
+ask の規則は書いた形にしか一致しない（`git -C <パス> commit` は `Bash(git commit *)` に一致しない）。
 使わせたくないツールは `disallowed-tools` か settings の deny で外す。
 列挙は必要なツールだけにする（許可が広いほど、確認なしで通る操作が増える）。
 

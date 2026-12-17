@@ -5,7 +5,7 @@ sources:
   - conversation
   - "[[Claude-Code-Review-Plugin]]"
 created: 2026-05-06
-updated: 2026-11-27
+updated: 2026-12-18
 ---
 
 # llm-wiki-kit の lw-code-review skill 設計
@@ -13,7 +13,7 @@ updated: 2026-11-27
 組み込み `/code-review` のラッパー。
 結果を `/tmp/lw-review/` に保存し、fix-review 経由で知見蓄積ループに乗せる。
 **本ページは決定根拠のみを持つ。**
-`Input` / `Steps` / エラーハンドリング / ルールは `templates/.claude/skills/lw-code-review/SKILL.md` が正本で、本ページに写さない。
+`Input` / `Steps`（エラー時の挙動を含む）は `templates/.claude/skills/lw-code-review/SKILL.md` が正本で、本ページに写さない。
 
 ## データフロー
 
@@ -21,9 +21,9 @@ updated: 2026-11-27
 
 ```mermaid
 graph LR
-    git[("git branch")] -->|"差分取得"| skill(["/lw-code-review"])
-    issues_md[("1_issues.md")] -->|"issue 名取得"| skill
+    issues_md[("1_issues.md")] -->|"issue 名取得"| skill(["/lw-code-review"])
     skill -->|"起動"| builtin(["/code-review"])
+    git[("git")] -->|"差分取得"| builtin
     builtin -->|"指摘"| review[("/tmp/lw-review/")]
 ```
 
@@ -46,9 +46,13 @@ project-local(`.claude/skills/` 配下)。
 
 ## 許可ツール
 
-Read / Write + scoped Bash(`git branch:*` / `git symbolic-ref:*` / `date:*` / `mkdir:*`) + `Skill(code-review *)`。
+Read / Write + scoped Bash(`date:*` / `mkdir:*`) + `Skill(code-review *)`。
 最小権限に絞っている。
 具体的なリストと用途は SKILL.md を参照。
+
+git は許可しない。
+レビュー範囲は組み込みに冒頭で書かせ、書かれなかった時は「不明」と残す。
+手元の git から範囲を推定する代替手順は、組み込みが実際に取った差分と一致する保証がなく、ヘッダに推定値を書く手間に見合わないので持たない。
 
 ## 要件
 
@@ -95,23 +99,25 @@ fix-review を経由すれば、指摘ごとに採否 + 理由が記録され、
 
 役割分担:
 
-- 知見ファイル(`feedback-知見-*.md`): why 込みの詳細台帳（llm-wiki-kit に集約）
+- 知見ファイル(`feedback-知見-*.md`): why まで書いた知見の一覧（llm-wiki-kit に集約）
 - CLAUDE.md: 照合可能な規則だけの要約（対象 repo に配布）
 
 ステップ 1-2 がラッパーの責務。ステップ 3-5 は fix-review の責務。ステップ 6 は組み込み `/code-review` の既存動作。
+組み込みが CLAUDE.md の規則への違反を見るのは effort が medium 以上の時だけなので、ステップ 6 で閉じるのも medium 以上で起動した時に限る。
 
 ### なぜ CLAUDE.md 昇格か
 
 組み込み `/code-review` のフィルタ基準は「確実なバグ」か「CLAUDE.md の正確なルールを引用できる違反」の 2 種のみ。
 CLAUDE.md にない基準はフィルタで落とされる。
 知見を次回レビューに注入する公式チャネルは CLAUDE.md だけ。
+起動時の引数で知見を渡す形も採らない。引数で渡すと知見が増えるたびに定型文が伸び、フィルタが拾うのは CLAUDE.md のルールを引用できる違反なので、渡した知見が指摘に残る保証が無い（未確認）。
 
 独自の注入機構を作ると組み込みのバージョンアップで壊れる脆い結合になる。
 CLAUDE.md 昇格なら追加機構ゼロでループが閉じる。
 
 ### 昇格の判断基準
 
-規則文に落とせるものを昇格候補とする（操作的テスト・判定基準の詳細は [[lw-kit-スキル設計-lw-fix-review]]）。
+昇格の条件と判定の手順は [[lw-kit-スキル設計-lw-fix-review]] が持つ。
 昇格候補は自走追記せずユーザー相談に回す。
 
 ## スコープ外
@@ -124,15 +130,16 @@ CLAUDE.md 昇格なら追加機構ゼロでループが閉じる。
 
 ## 実行フロー
 
-具体的な 3 ステップ(引数パース → `/code-review` 起動 → 結果保存 + サマリ報告)の手順・引数仕様・出力フォーマットは SKILL.md を参照。
+具体的な 4 ステップ（引数パース → `/code-review` 起動 → 保存 → サマリ報告）の手順・引数仕様・出力フォーマットは SKILL.md を参照。
 
 ## fix-review との接続
 
-重要度は起動時の定型文で 4 段（必須 / 推奨 / 任意 / 確認）を要求し、fix-review のルーティング入力にそのまま渡す。
+重要度は起動時の定型文で 4 段（必須 / 推奨 / 任意 / 確認（事実））を要求し、fix-review のルーティング入力にそのまま渡す。
+ラベル名は fix-review の 5 段のうち 4 つと同じにしてあり、変換は要らない。
 判定基準の文面と、要求する出力フォーマットは SKILL.md が正本。
 
 `ReportFindings` は fork された agent に渡らないため、指摘は inline のテキストで返る。
-構造化ツールのスキーマに依存せず、フォーマットの指示だけで契約を保つ設計になっている。
+構造化ツールのスキーマに依存せず、フォーマットの指示だけで fix-review が読める形を保つ。
 
 ## 設計決定
 
@@ -167,19 +174,19 @@ fix-review のルーティングは重要度ラベルを入力にするが、組
 doc-review の 6 要素（層 / 位置 / 引用 / 指摘 / 提案 / 根拠）と code-review の 4 要素（位置 / 指摘 / 失敗シナリオ / 提案）は指摘の性質が異なる。
 コードの指摘は引用より失敗シナリオが判断材料になり、層を持たない。
 
-揃えるのは重要度ラベルの 4 段と、ヘッダ・見出し・サマリーの畳み方まで。
+揃えるのは重要度ラベル（code-review は「確認（意図）」を除く 4 段を使う）と、見出し・サマリーの畳み方まで。
 重要度は fix-review のルーティング入力なので揃える必要があり、その他は同じ読み方で扱えるようにするため。
 指摘本体のフィールドは各 skill 固有のまま使う。
 
 ## オープン議題
 
-- CLAUDE.md の肥大化対策: 昇格した規則が増えた場合の棚卸し（retro の走査対象に含める等）
+- CLAUDE.md の肥大化対策: 昇格した規則が増えた場合の棚卸し
 - ラッパー独自の「知見 finder」追加: 規則文に落とせない知見（cross-file 検査、設計書との突合等）を検出する独自 finder を組み込みの後に追加で走らせる案。昇格方式でカバーできない残余が実際に出てから判断する
 
 ## 保守規律
 
 - 本設計書と SKILL.md の同期: SKILL.md を変更したら本設計書の `updated:` も揃える
-- `/code-review` の仕様変更時の追従: 組み込み skill の effort 体系や出力形式が変わったら SKILL.md と出力フォーマットセクションを追従
+- `/code-review` の仕様変更時の追従: 組み込み skill の effort 体系や出力形式が変わったら SKILL.md の「組み込みの挙動」セクションと、ステップ 2 の定型文・ステップ 3 の保存形式を追従
 
 ## 関連
 

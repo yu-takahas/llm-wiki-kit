@@ -5,7 +5,7 @@ sources:
   - conversation
   - "[[ソフトウェア設計ドキュメント体系]]"
 created: 2026-07-24
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # llm-wiki-kit アーキテクチャ設計
@@ -118,15 +118,14 @@ llm-wiki-kit は Claude Code の 3 層構造で振る舞いを制御している
 
 ワークフローに属する作業は issue の開閉で管理する（ユーティリティと、issue が無いときのレビュー系 skill は issue なしでも動く）。
 
-| 段       | skill              | やること                                                                                                                  |
-| -------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| 開く     | （rule）           | やることを issue ファイルとして起票する。skill は持たず、「起票して」と頼むと `issue.md` と `index-board.md` の規約で動く |
-| 更新     | `/lw-update-issue` | 作業の進捗・中断点・TODO を issue に書き込む。指示があれば状態遷移まで行う                                                |
-| 振り返り | `/lw-retro`        | セッションで気づいたことをフィードバックに記録する                                                                        |
-| 畳む     | `/lw-commit`       | issue を最新化し、状態遷移・`1_issues.md` / `2_done.md`・`index.md` を反映して git commit する                            |
+| 段   | skill              | やること                                                                                                                  |
+| ---- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| 開く | （rule）           | やることを issue ファイルとして起票する。skill は持たず、「起票して」と頼むと `issue.md` と `index-board.md` の規約で動く |
+| 更新 | `/lw-update-issue` | 作業の進捗・中断点・TODO を issue に書き込む。指示があれば状態遷移まで行う                                                |
+| 畳む | `/lw-commit`       | issue を最新化し、状態遷移・`1_issues.md` / `2_done.md`・`index.md` を反映して git commit する                            |
 
 `/lw-update-issue` はどの段の間でも繰り返し起動する。
-`/lw-retro`（探索）と `/lw-commit`（活用）は責務を分離している（理由は「横断設計原則」）。
+page や知見への書き戻しは skill に分けず、気づいたその場で行う（`templates/.claude/rules/issue.md`「完了 / 廃棄時の規律」）。
 
 skill と起票の規約が扱うのは issue の状態（起票・更新・遷移）で、タスク種別ごとの手順は guide が持つ。
 guide はタスク種別ごとの手順のメニューで、issue の ☔ TODO にコピーして使う。
@@ -137,9 +136,7 @@ graph LR
     create(["起票（rule）"]) -->|"作成"| issues[("00_issues/")]
     issues -->|"読み書き"| update(["/lw-update-issue"])
     update -->|"更新・状態遷移"| issues
-    issues --> retro(["/lw-retro"])
-    retro -->|"観察・知見"| feedback[("50_feedback/")]
-    retro --> commit(["/lw-commit"])
+    issues --> commit(["/lw-commit"])
     commit -->|"最新化・状態遷移"| issues
     commit -->|"更新"| index[("index.md")]
     commit -->|"commit"| git[("git")]
@@ -211,7 +208,7 @@ graph LR
 - **インデックスの更新は持ち場を決める**: インデックス（`index.md` / issue のインデックス 3 ファイル）の更新を手順に含む skill（`/lw-commit` / `/lw-render` 等）と起票の規約は、自分で更新する。
   それ以外の skill はインデックスに触らず、更新は `CLAUDE.md` のターン終了前セルフチェックか `/lw-commit` に回す
 - **探索と活用を分ける**: 探索（気づいたことを広く拾う）と活用（決まった形に反映する）は、別の skill にする。
-  振り返り（`/lw-retro`）と commit（`/lw-commit`）がこの組で、1 つにまとめると活用の側に引っ張られ、探索が「該当なし」で終わる（[[lw-kit-スキル設計-lw-retro]]）
+  commit（`/lw-commit`）は活用だけを持ち、書き戻すべきものを探す探索は持たない。1 つにまとめると活用の側に引っ張られ、探索が「該当なし」で終わる（[[Claude-Code-Skillの書き方]]）
 - **fresh context**: レビューは会話の文脈を切った状態で行う。
   文脈を持つ lead が採否を判断し、文脈を持たない子エージェントが独立にチェックする
 - **project-local 統一**: 全 skill はワークスペースの `.claude/skills/` に置く。

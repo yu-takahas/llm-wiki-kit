@@ -10,6 +10,7 @@ disable-model-invocation: true
 # lw-render
 
 raw（`10_raw/<file>.md`）を llm-wiki（`30_wiki/` 汎用 / `40_project/<案件>/` 案件固有）に render する skill。
+wiki 全体の lint（`/lw-lint` 系）は対象外。
 
 入力: `$ARGUMENTS` で `10_raw/<file>.md` のパスを 1 つ受け取る。
 パス未指定なら次の文言で停止: `raw ファイルのパスを指定してください。例: /lw-render 10_raw/20260516_xxx.md`
@@ -26,30 +27,17 @@ raw（`10_raw/<file>.md`）を llm-wiki（`30_wiki/` 汎用 / `40_project/<案�
 書く（4-6）／検査する（7-8）／記録する（9）の 3 フェーズ。
 3 は書く前の最後の関門、7-8 は事後検査。
 
-## 言い訳対戦表（起動前チェック）
-
-raw を見たときに浮かびがちな skip 理由と、それに対する判断:
-
-| 言い訳                                        | 現実                                                                                                        |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| この raw は issue で十分、render しなくていい | issue は中断点メモ、永続知識は wiki / project に上げる                                                      |
-| この raw は本文長下限を満たさない             | 1500 byte 未満なら render 拒否は正しい挙動。ユーザーに確認して raw 加筆を待つ                               |
-| あとで一括 render する                        | 一括 render 機能は別 skill。今ここで `/lw-render` が走っているなら今やる                                    |
-| raw を言い換えれば source page になる         | 言い換えは wiki の価値を損なう。自分の synthesis を書く                                                     |
-| 目次・章タイトル・記憶で内容は分かる          | 蔵書・外部ソースを引用する時は一次ソース（`20_library/books/` の PDF 本文等）の該当箇所を Read してから書く |
-| source page を書けば render 完了              | source page は出典追跡の器。既存 wiki への知識反映（Process 5）を経て初めて render 完了                     |
-
 ## 事前条件
 
-`.claude/rules/wiki.md` / `.claude/rules/wiki-style.md` / `.claude/rules/project.md`（出力先に応じて）が auto load されていることを前提とする。
-ロードされていない場合は読み込んでから続行する。
+Bash は 1 回の呼び出しに 1 コマンドで打ち、`;` や `|` でつながない。
+形は `find 30_wiki/ 40_project/ -iname '<title>*'` / `grep -rn '<名前>' 30_wiki/ 40_project/` / `wc -c <raw>`（byte 数）/ `wc -l <raw>`（行数）。
 
 停止条件（満たせなければ render を始めない）:
 
 1. `$ARGUMENTS` で渡された raw path が存在するか Read で確認。なければ即停止してユーザーに再指定を依頼。
 2. raw の本文長を確認。1500 byte 未満なら render 拒否してユーザーに raw 加筆を促す（無理に書き始めない）。
-3. wiki / project 側の同名 / 類似タイトルの page を `find` で検索（`30_wiki/` と `40_project/<案件>/` 両方）。既存なら「上書き / 別タイトル / update」のどれにするかユーザーに確認。NEVER overwrite an existing page without confirming with the user first.
-   case-insensitive 衝突（macOS / Windows ファイルシステム）にも注意。例: `React.md` vs 既存 `ReAct.md` のように大文字小文字違いで衝突する場合は、別 page 扱いだが同一ファイルとして上書きされる。対処パターン: A) ファイル名識別子明示（例: `react-library.md`、title は元のまま）/ B) 既存ファイルを別名にリネーム / C) 別名 + 新規 title。ユーザーに確認して決める、勝手に上書きしない。
+3. wiki / project 側の同名 / 類似タイトルの page を `find` で検索（`30_wiki/` と `40_project/<案件>/` 両方）。既存なら「上書き / 別タイトル / update」のどれにするかユーザーに確認。確認なしに上書きしない。
+   case-insensitive 衝突（macOS / Windows ファイルシステム）にも注意。例: `React.md` vs 既存 `ReAct.md` のように大文字小文字違いで衝突する場合は、別 page 扱いだが同一ファイルとして上書きされる。対処パターン: A) ファイル名識別子明示（例: `react-library.md`、title は元のまま）/ B) 既存ファイルを別名にリネーム / C) 別名 + 新規 title。ユーザーに確認して決める。
 4. 案件固有出力の場合、`40_project/<案件>/` サブディレクトリが未存在ならユーザーに「mkdir or 既存案件選択」を確認。
 
 提案条件（ユーザー確認の上で続行）:
@@ -72,11 +60,13 @@ raw ファイル全体を Read する。
 ### 3. 議論ステップ（ユーザー提示）
 
 書き始める前にユーザーに次の固定フォーマットで提示し、**4 判断項目（出力先 / type / title / 関連 entity 置き場）** を確定する。
-各項目の判定根拠は `.claude/rules/wiki.md` の「type 一覧」セクション / `.claude/rules/project.md` の「case root と派生 page」セクション /「ファイル名」セクション /「関連 entity の置き場判断」セクションを参照。
+判定の前に、まだ読んでいなければ `.claude/rules/wiki.md` と `.claude/rules/project.md` を Read する。
+各項目の判定根拠は `.claude/rules/wiki.md` の「type 一覧」セクション / `.claude/rules/project.md` の「case root と派生 page」セクション /「ファイル名」セクション /「関連 entity の置き場判断」セクションが持つ。
 
 定型句には 4 判断項目に加え提示項目（ユーザー確認材料）も含む。
 raw 外の関連概念（raw に未記載の上位概念や横断知識を entity 化したい場合、例: raw が `LocalBusiness JSON-LD` しか書いていなくても上位の `Schema.org` を提示できる）も提示してよい。
-ただしユーザー採否判断 → 採用なら Process 5 で書く前に公式ドキュメント等で内容調査必須（推測のみで本文を書かない）→ 不採用なら本 render スコープ外、次回再提案 OK。
+採否はユーザーが決め、採用した概念の調べ方と書き方は Process 5 に従う。
+不採用なら本 render の範囲外で、次回また提案してよい。
 
 `<...>` のプレースホルダは実際の値で埋めて出すこと。サンプルのまま提示しない。
 
@@ -108,6 +98,8 @@ raw 外の関連概念で entity 化候補（採否をユーザー判断、な�
 分解パターン（下記「生成パターン」で判定、3 ファイル分解しないなら「なし」）:
 - [[<title>]] — <llm-wiki 内応用の方向性>
 
+case root を書く順序（案件 render のみ、下記「生成パターン」で判定）: 方針 raw → case root → 派生 page / 派生 page → 最後に case root
+
 既存 wiki / project との矛盾候補:
 - [[<page>]] と <topic> で食い違う / なし
 
@@ -124,6 +116,7 @@ raw 外の関連概念で entity 化候補（採否をユーザー判断、な�
 議論ステップで確定した出力先と type で新規作成する（type は 5 種いずれもありうる、default は持たない）。
 
 - 出力先: `30_wiki/<title>.md`（汎用）または `40_project/<案件>/<title>.md`（案件固有）
+- `30_wiki/` に書く時は、まだ読んでいなければ先に `.claude/rules/wiki-style.md` を Read する（新規作成では書く先のファイルが無く、`paths` の rule が読み込まれないため）
 - frontmatter: 5 fields（`type` / `tags` / `sources` / `created` / `updated`、`.claude/rules/wiki.md` の「frontmatter」セクション準拠）
 
 ```yaml
@@ -146,7 +139,7 @@ raw を言い換えるだけの page を作らない。type が source / synthes
 ### 5. 関連 entity / concept / synthesis を生成 or update
 
 Process 4 で書いた page から張られる `[[link]]` の先を順に処理する。
-既存 page があるものは Edit で in-place merge、なければ Write で新規作成（type=entity か concept、5 fields frontmatter）。
+既存 page があるものは Edit で in-place merge、なければ Write で新規作成（type は Process 3 で決めたもの、5 fields frontmatter）。
 
 新規 entity / concept の出力先は **Process 3 議論結果を再判断せず適用**する（per-entity で `30_wiki/` か `40_project/<案件>/` を決定済み）。
 
@@ -154,9 +147,10 @@ Process 4 で書いた page から張られる `[[link]]` の先を順に処理�
 
 ルール:
 
-- NEVER overwrite — 必ず Read してから Edit する
 - 時系列追記（`## YYYY-MM-DD 追記` セクションを増やす）はしない
 - 既存セクションの該当箇所に追記、新概念は新規セクションを追加
+- 蔵書・外部ソースを引用する時は、目次や記憶で書かず、一次ソース（`20_library/books/` の PDF 本文等）の該当箇所を Read してから書く
+- source page を書いただけで終えない。source page は出典追跡の器で、既存 page への知識の反映がこのステップの主眼
 
 entity の「<ワークスペース名> での参照」セクションの粒度（例: `my-wiki` ワークスペースなら「my-wiki での参照」）:
 
@@ -190,8 +184,7 @@ contradictions:
 
 ### 7. バックリンク走査
 
-ALWAYS: 新出 entity / concept 名で `30_wiki/` と `40_project/` 両方を `grep` する。
-省略可の選択肢を作らない、必ず実行する。
+新出 entity / concept 名で `30_wiki/` と `40_project/` 両方を `grep` する。
 
 `grep` の結果でリンクなしの参照箇所が見つかったらユーザーに提示し、`[[link]]` 化するかを per-file で確認する。
 勝手に書き換えない。
@@ -199,7 +192,7 @@ ALWAYS: 新出 entity / concept 名で `30_wiki/` と `40_project/` 両方を `g
 ### 8. 影響範囲報告
 
 render で作成または編集した page を引用している他 page を `30_wiki/` と `40_project/` 両方から `grep` で取得して出力する。
-期待値は 5-10 ページ。極端に少ない（0-1）または多い（20+）ならユーザーに報告。
+作成・編集した page の数（「数値閾値」の波及範囲）が範囲外なら、ここで併せてユーザーに報告する。
 
 形式:
 
@@ -210,31 +203,12 @@ render で作成または編集した page を引用している他 page を `30
 
 ### 9. 記録更新
 
-render 完了後、同じセッションで次の 2 つを更新する。ユーザーの指示を待たない。
+render 完了後、同じセッションで次の 2 つを更新する。ユーザーの指示を待たず、ユーザーに委ねない。
 
 1. index.md への追記（`.claude/rules/index-board.md` の記入規約に従う。確認のタイミングは CLAUDE.md「ターン終了前セルフチェック」セクション）
 2. case root（`40_project/<案件>/<案件>.md`）の「関連 raw」セクション行を「（未 render）→（render 済み、[[<page-title>]]）」に更新
 
 render 開始時に raw を `[[link]]` 候補として書いた場合は、完了後にラベルを切り替える運用。
-
-## よくあるミス（render 中 + 完了後チェック）
-
-言い訳対戦表は起動前の skip 誘惑への対抗。こちらは render 実行中 + 完了後に起こる手順違反。
-
-1. 既存 wiki / project page を読まずに上書きする（書く前に読む違反）
-2. 時系列追記（`## YYYY-MM-DD 追記`）でセクションを増やす（既存に追加違反）
-3. 矛盾を見つけて消す、または無視する（`contradictions:` frontmatter に残さない）
-4. バックリンク走査を省略する
-5. index.md の追記、または case root の「関連 raw」セクションのラベル（未 render / render 済み）の更新を忘れる。ユーザーがやるものと解釈して委ねるのも同じ違反（「Process 9」違反）
-6. entity の「<ワークスペース名> での参照」セクションに流動情報（テストケース数 / version / 時系列ステータス）を書く（「Process 5」粒度ガイド違反）
-7. raw 外の関連概念をユーザー確認なしに entity 追加する（「Process 3」議論ステップ違反、推測 hallucination）
-8. raw 引用を本文中に書く（`(raw L<行番号>)` / `(raw「<セクション>」セクション)`）。raw は基本永続だが行数 / セクション名は変動しうる、wiki 自立性のため frontmatter `sources:` で出典追跡を完結させる（「Process 4」違反）
-9. WebSearch 結果と raw / ユーザー直接情報が矛盾するのに WebSearch 側を採用する（一次情報 = raw / ユーザー提示を優先、WebSearch は補完のみ）
-10. source title に元ファイルの生表現（「生ログ」「メモ」「対談ログ」等）をそのまま使う（役割名・行為名で命名、「Process 3」議論ステップの「title」違反）
-11. source page を作成しただけで Process 5（既存 entity / concept への update）を省略する（source page は出典追跡の器、既存 wiki への知識統合が render の主要な価値）
-12. Write/Edit した page にパス参照（`30_wiki/Foo.md` 等）を混入する（CLAUDE.md「文書規約」の `[[link]]` 規約違反。パスは mv/rename で壊れる）
-
-NEVER do these unless the user explicitly overrides.
 
 ## 生成パターン
 
@@ -261,11 +235,3 @@ synthesis や分解後の page の出力先も Process 3 議論時に確定し�
 | 波及範囲の期待値 | 5-10 ページ | 範囲外ならユーザーに報告                          |
 
 波及範囲は「新規作成 / 編集される wiki / project page の合計数」を指す（既存 page への backlink 化は含めない）。
-10 超になりそうな場合は synthesis を別 render に分割をユーザーに確認。詳細は設計書の「数値閾値の設計根拠」セクション参照。
-
-## 必須動作
-
-- バックリンク走査前の `grep` は省略不可（Process 7）
-- index.md / case root の「関連 raw」セクションの更新は render 完了後に必ず実行する（Process 9）。ユーザーに委ねない
-
-`/lw-lint` 系の整合性チェックは本 skill の対象外。render は render のみに集中する。

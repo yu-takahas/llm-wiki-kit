@@ -5,7 +5,7 @@ sources:
   - conversation
   - "[[lw-kit-要件定義-ペルソナ]]"
 created: 2026-07-20
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # llm-wiki-kit のチュートリアル
@@ -63,7 +63,7 @@ README が担当する前段（セットアップ）と、issue 4 本の本編�
 
 - issue 1: 調べて書く（`lw-research` / `lw-render` / `lw-update-issue` / `lw-commit`。最小のワークフロー）
 - issue 2: レビューして直す（`lw-doc-review` / `lw-cmux-teams` / `lw-fix-review`。品質改善のサイクル）
-- issue 3: 自走（起票 / `lw-retro`。ガイドなしでやれるか試し、最後に全体を振り返る。`lw-tdd` / `lw-code-review` は名前だけ紹介）
+- issue 3: 自走（起票と振り返り。ガイドなしでやれるか試し、最後に全体を振り返る。`lw-tdd` / `lw-code-review` は名前だけ紹介）
 - issue 4: 週次メンテナンス（`lw-lint` / `lw-archive-weekly`。溜まってからやる方が学びがある）
 
 同じ skill を 2 度紹介しない（記録・commit のように毎回通るものは除く）。
@@ -190,7 +190,7 @@ FIXED を独立した段に置かない。状態遷移は `/lw-update-issue` と
 commit の側なら、埋まっていないのは `/exit` の 1 行だけになり、しかもその行はセッションを閉じる操作なので issue に結果が返らない。
 
 03 は別の理由でも commit の側になる。
-閉じる前に仕分けを済ませる規律（`templates/.claude/rules/issue.md`「FIXED / FADED 化時の終端形」）があり、03 にだけ `/lw-retro` の step が入るので、retro より後に残る skill が `/lw-commit` だけになる。
+閉じる前に仕分けを済ませる規律（`templates/.claude/rules/issue.md`「FIXED / FADED 化時の終端形」）があり、03 にだけ振り返りの step が入るので、振り返りより後に残る skill が `/lw-commit` だけになる。
 加えて 03 で受講者が切った issue は起票したまま commit を経ていないので未追跡で、`git add` を持たない `/lw-update-issue` からは閉じられない。
 
 04 も FIXED にして畳む。週次で繰り返す性格の回だが、使い回すと「終わった issue は畳む」という状態管理と食い違う。

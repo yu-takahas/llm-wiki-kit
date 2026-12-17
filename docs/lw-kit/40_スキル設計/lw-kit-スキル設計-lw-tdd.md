@@ -8,7 +8,7 @@ sources:
   - "superpowers"
   - "[[テスト駆動開発の実践]]"
 created: 2026-07-17
-updated: 2026-11-27
+updated: 2026-12-18
 ---
 
 # llm-wiki-kit の TDD skill 設計
@@ -247,14 +247,14 @@ matlugert の Per-cycle checklist（テストの質を見る 5 項目）をそ�
 checklist で NG が出た項目は、該当するステップ間ゲートの停止条件を見て判断する（例: 「公開インタフェースだけを使っているか」が NG → export 変更の停止条件）。
 
 superpowers の Verification Checklist（完了前 8 項目）は採用しない。
-プロセス遵守は三点セット証拠ゲート（都度強制）がカバーし、事後振り返りは振り返り skill が担うため。
+プロセス遵守は三点セット証拠ゲート（都度強制）がカバーし、事後の振り返りは作業中のその場の書き戻しに任せるため。
 
 ## 成果物をまたぐ連携
 
 案件 CLAUDE.md の開発ワークフローセクションが nudge（いつ `/lw-tdd` を使うか）、本 skill が手順を回す補完関係。
 連携判断:
 
-- `/lw-retro` に TDD 観点チェック（Red 飛ばし / 過剰実装の振り返り）を追加
+- TDD 規律の崩れ（Red 飛ばし / 過剰実装）は、振り返り skill を置かず、気づいたその場で `50_feedback/feedback-観察-失敗事例.md` に書く
 
 `/lw-commit` 側には安全網を置かない。同 skill が回るのは wiki ワークスペースで、テストスイートを持たないため。
 
@@ -276,4 +276,3 @@ superpowers の Verification Checklist（完了前 8 項目）は採用しない
 - superpowers — Verify RED / Verify GREEN を移植する開発手法プラグイン（371 行 TDD skill、MIT）
 - [[テスト駆動開発の実践]] — Kent Beck TDD 本の要約（Red-Green-Refactor / TODO リスト駆動）
 - [[lw-kit-スキル設計-lw-commit]] — commit skill（skill 終端で連携）
-- [[lw-kit-スキル設計-lw-retro]] — 振り返り skill（TDD 観点チェック追加）

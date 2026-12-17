@@ -54,12 +54,3 @@ issue という概念そのものを説明する page への wiki link は OK（
 
 - `[[link]]` 先 page が存在するか（broken link がないか）
 - frontmatter `sources` と「関連」リンクが最新の参照を反映しているか
-
-## Edit する時の規律
-
-日本語文書を Edit する時、`old_string` を context 記憶からスクラッチで書かない（半角／全角の括弧やハイフンが滑る）。
-直前に Read してその出力をそのまま `old_string` にコピペする。
-Edit が `String to replace not found` で失敗したら、同型の `old_string` でリトライせず、まず Read で実物を再取得して typo を特定する。
-`old_string` は unique が確保できる最小範囲だけ切る（長くすると typo 余地が増える）。
-
-根拠は `$KIT/docs/knowledge/プロンプト設計原則.md`「実物を開いてから書く」セクション。

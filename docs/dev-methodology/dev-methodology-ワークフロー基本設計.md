@@ -6,7 +6,7 @@ sources:
   - "[[AI駆動開発のワークフロー]]"
   - "[[Claude-Code開発ワークフロー系エコシステム]]"
 created: 2026-07-14
-updated: 2026-07-28
+updated: 2026-12-18
 ---
 
 # ワークフロー基本設計
@@ -27,8 +27,7 @@ TDD と AI 駆動開発を組み合わせた開発ワークフローの設計。
 本文で定義なしに登場する前提:
 
 - issue の ☔ TODO: 進行中タスクのチェックリスト。テストシナリオの 1 行がそのまま TDD サイクルの作業単位
-- `/lw-commit`: commit ワークフロー skill。言い訳対戦表でセルフチェックを促す
-- `/lw-retro`: 振り返り skill。リファクタ要否や TDD 違反の自己点検
+- `/lw-commit`: commit ワークフロー skill
 
 ## 二重ループ構造
 
@@ -213,7 +212,7 @@ TDD 文献の守備範囲外だが、LLM を使うプロダクトでは避けて
 - skill 層: `/lw-tdd` で内側ループを回す
 - 助言層: 案件 CLAUDE.md に開発ワークフロー / コミット規約 / テストランナー共存を整備
 - permission 層: 案件 settings.json に allow / deny を設定
-- 既存 skill 連携: `/lw-commit` / `/lw-retro` に TDD 観点を追加
+- 既存 skill 連携: `/lw-commit` に TDD 観点を追加
 
 ### 次（実績を見て判断）
 

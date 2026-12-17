@@ -68,8 +68,8 @@ Claude の応答が返らないローカルコマンドのときは、「終わ�
 - [ ] `/lw-update-issue` で自分で切った issue を更新する
       → 自走してみてどうだったかが 🪣 に残ります
 
-- [ ] `/lw-retro` でチュートリアル全体の振り返りをする
-      → 01 からここまでで気づいたことを `50_feedback/` に書き出します。次の自分への申し送りです
+- [ ] チュートリアル全体を振り返る
+      → 01 からここまでで気づいたことを Claude に話すと、`50_feedback/` に書き出します。次の自分への申し送りです
 
 - [ ] `/lw-commit --fixed` で 2 本とも FIXED にして commit する
       → 閉じる issue を 2 本とも名指しします: `/lw-commit --fixed <自分で切った issue 名> tutorial-03-graduation`
