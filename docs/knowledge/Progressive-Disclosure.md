@@ -3,8 +3,9 @@ type: entity
 tags: [claude-code, skill, design-principle, context-management]
 sources:
   - https://code.claude.com/docs/en/skills
+  - https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/
 created: 2026-05-17
-updated: 2026-08-10
+updated: 2026-12-12
 ---
 
 # Progressive Disclosure
@@ -48,6 +49,10 @@ SKILL.md は起動時に全文が context に積まれる。
 reference.md に逃がせば必要時のみ読み込まれるので、長いリファレンスを持っていても使うまでコストはほぼかからない。
 根拠は context の量であって、情報が context のどこに置かれるかではない（位置による劣化は現行モデルには当てはまらない、[[Lost-in-the-Middle]]「測定されたものと外挿されたもの」セクション）。
 
+Anthropic は同じ考え方を skill の外にも広げている。
+Claude Code ではコードレビューと検証の指示をシステムプロンプトから skill へ移し、ツールも ToolSearch で見つけてから読み込む形にした。
+CLAUDE.md と SKILL.md も、全部の慣習を 1 か所に集めるより、必要な時に読めるファイルの木にすることを勧めている（[[ハーネスの刈り込み]]）。
+
 CLAUDE.md と Skill の使い分け（[[Claude-Codeのメモリ階層]]）と同じ思想で、context への load を「常時 / 条件付き / オンデマンド」の 3 段階で設計するのが基本（auto memory による自動蓄積は別軸なので含めない）。
 
 ## 関連
@@ -56,3 +61,4 @@ CLAUDE.md と Skill の使い分け（[[Claude-Codeのメモリ階層]]）と同
 - [[Claude-Codeのメモリ階層]] — CLAUDE.md / rules / skills の階層全体での適用、サイズ規律（500 行 / 200 行）の数値
 - [[チェーホフの銃の誤謬]] — 不要情報を入れない、Progressive Disclosure と同根の発想
 - [[Lost-in-the-Middle]] — context 内の位置による劣化現象、Progressive Disclosure の根拠（量）とは別軸
+- [[ハーネスの刈り込み]] — 量による劣化の測定と、古いモデル向けの指示を外す基準

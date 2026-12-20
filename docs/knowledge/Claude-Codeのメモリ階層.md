@@ -11,7 +11,7 @@ sources:
   - https://zenn.dev/cureapp/articles/65b9a99d22ce2b
   - https://arxiv.org/abs/2307.03172
 created: 2026-05-14
-updated: 2026-09-08
+updated: 2026-12-17
 ---
 
 # Claude Code のメモリ階層
@@ -22,12 +22,12 @@ Andrej-Karpathy の LLM Wiki のような、大きな構造定義をどこに置
 
 ## 4 つのロード方式
 
-| 方式        | 場所                                                                              | ロードタイミング                                          | 用途                                      |
-| ----------- | --------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------- |
-| CLAUDE.md   | `~/.claude/CLAUDE.md` / `./CLAUDE.md` / `./.claude/CLAUDE.md` / `CLAUDE.local.md` | 毎セッション常時                                          | 全セッションに必要な普遍ルール            |
-| Rules       | `.claude/rules/<name>.md`                                                         | `paths` なし → 常時、`paths` あり → matching file Read 時 | 領域別の規約（特定 path 編集時のみ必要）  |
-| Skills      | `.claude/skills/<name>/SKILL.md`                                                  | invoke 時（`/name` または Claude が relevant 判定）       | タスク固有のワークフロー・手順            |
-| Auto memory | `~/.claude/projects/<project>/memory/MEMORY.md`                                   | 毎セッション常時（先頭 200 行 / 25KB）                    | Claude が自動蓄積する学習・パターン・好み |
+| 方式        | 場所                                                                              | ロードタイミング                                                                | 用途                                      |
+| ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------- |
+| CLAUDE.md   | `~/.claude/CLAUDE.md` / `./CLAUDE.md` / `./.claude/CLAUDE.md` / `CLAUDE.local.md` | 毎セッション常時                                                                | 全セッションに必要な普遍ルール            |
+| Rules       | `.claude/rules/<name>.md`                                                         | `paths` なし → 常時、`paths` あり → matching file を Read / Write / Edit した時 | 領域別の規約（特定 path 編集時のみ必要）  |
+| Skills      | `.claude/skills/<name>/SKILL.md`                                                  | invoke 時（`/name` または Claude が relevant 判定）                             | タスク固有のワークフロー・手順            |
+| Auto memory | `~/.claude/projects/<project>/memory/MEMORY.md`                                   | 毎セッション常時（先頭 200 行 / 25KB）                                          | Claude が自動蓄積する学習・パターン・好み |
 
 MEMORY.md の 200 行 / 25KB 制限は MEMORY.md のみに適用される（先に達した方が上限）。
 CLAUDE.md は長さに関係なく全文ロードされる（ただし短い方が遵守率は高い）。
@@ -45,7 +45,7 @@ CLAUDE.md は長さに関係なく全文ロードされる（ただし短い方�
 
 - すべてのセッションに必要な普遍的なルール → `CLAUDE.md`
 - 既存ファイル編集時だけ必要な規約 → `.claude/rules/<name>.md` + `paths:` frontmatter
-- 新規ファイル作成タイミングが本質のルール（issue 切り出し / 新規 wiki page 作成 / 骨子確認等） → `.claude/rules/<name>.md` paths なし（matching file がまだ存在せず `paths` では機能しないため）
+- 新規ファイル作成タイミングが本質のルール（issue 切り出し / 新規 wiki page 作成 / 骨子確認等） → `.claude/rules/<name>.md` paths なし（`paths` は matching file を書いた時点でロードされるが、書く前の判断（命名・骨子）には間に合わないため）
 - 多段手順 / オンデマンドで起動するワークフロー → `.claude/skills/<name>/SKILL.md`
 - Claude の学習・修正パターン・個人の好み → auto memory（Claude が自動で書く、人は編集・削除で管理）
 
@@ -120,7 +120,7 @@ paths:
 ```
 
 - `paths` なし → `.claude/CLAUDE.md` と同じ優先度で 起動時ロード
-- `paths` あり → Claude が matching file を Read した瞬間にロード、セッション中保持（同じ context 内で 2 度目以降に一致しても再注入されない。`/compact` 後は該当ファイルを再 Read した時に読み直される）
+- `paths` あり → Claude が matching file を Read / Write / Edit した時にロード（単一ファイルを読む Bash の `cat` / `head` 等も含む。以前の版は Read だけだった）、セッション中保持（同じ context 内で 2 度目以降に一致しても再注入されない。`/compact` 後は該当ファイルを再 Read した時に読み直される）
 - glob + brace expansion 対応
 - symlinks 対応（複数 project で共有可能）
 - user-level rules: `~/.claude/rules/` も同様（project rules より前にロード）

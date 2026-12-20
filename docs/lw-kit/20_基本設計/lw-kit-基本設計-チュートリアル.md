@@ -5,7 +5,7 @@ sources:
   - conversation
   - "[[lw-kit-要件定義-ペルソナ]]"
 created: 2026-07-20
-updated: 2026-11-27
+updated: 2026-12-18
 ---
 
 # llm-wiki-kit のチュートリアル
@@ -63,7 +63,7 @@ README が担当する前段（セットアップ）と、issue 4 本の本編�
 
 - issue 1: 調べて書く（`lw-research` / `lw-render` / `lw-update-issue` / `lw-commit`。最小のワークフロー）
 - issue 2: レビューして直す（`lw-doc-review` / `lw-cmux-teams` / `lw-fix-review`。品質改善のサイクル）
-- issue 3: 自走（`lw-create-issue` / `lw-retro`。ガイドなしでやれるか試し、最後に全体を振り返る。`lw-tdd` / `lw-code-review` は名前だけ紹介）
+- issue 3: 自走（起票と振り返り。ガイドなしでやれるか試し、最後に全体を振り返る。`lw-tdd` / `lw-code-review` は名前だけ紹介）
 - issue 4: 週次メンテナンス（`lw-lint` / `lw-archive-weekly`。溜まってからやる方が学びがある）
 
 同じ skill を 2 度紹介しない（記録・commit のように毎回通るものは除く）。
@@ -92,7 +92,7 @@ issue 3 は目的が違う。
 所要を縮める方向の調整（step を削る、対象を絞る）は 1 と 2 にだけ効かせる。
 
 テーマを最初から決めさせない。
-`/lw-create-issue` を「テーマが決まっている前提」で置くと、決まっていない人がそこで止まる。
+起票を「テーマが決まっている前提」で置くと、決まっていない人がそこで止まる。
 決まっているかを先に聞き、決まっていなければ Claude から話を振って一緒に探す。
 実測ではテーマ決めに 39 分かかったが、これは無駄ではなく 03 の本体になる。
 
@@ -190,7 +190,7 @@ FIXED を独立した段に置かない。状態遷移は `/lw-update-issue` と
 commit の側なら、埋まっていないのは `/exit` の 1 行だけになり、しかもその行はセッションを閉じる操作なので issue に結果が返らない。
 
 03 は別の理由でも commit の側になる。
-閉じる前に仕分けを済ませる規律（`templates/.claude/rules/issue.md`「FIXED / FADED 化時の終端形」）があり、03 にだけ `/lw-retro` の step が入るので、retro より後に残る skill が `/lw-commit` だけになる。
+閉じる前に仕分けを済ませる規律（`templates/.claude/rules/issue.md`「FIXED / FADED 化時の終端形」）があり、03 にだけ振り返りの step が入るので、振り返りより後に残る skill が `/lw-commit` だけになる。
 加えて 03 で受講者が切った issue は起票したまま commit を経ていないので未追跡で、`git add` を持たない `/lw-update-issue` からは閉じられない。
 
 04 も FIXED にして畳む。週次で繰り返す性格の回だが、使い回すと「終わった issue は畳む」という状態管理と食い違う。
@@ -280,7 +280,7 @@ skill 側の出力なので issue の応答の型では縛れない。
 
 `00_issues/.guide/` も教えない。
 チュートリアルの 4 issue にコードを書くタスクがないため、配布する guide が初日には 1 本も該当しない。
-guide の存在は、`/lw-create-issue` が起票時に該当するものを提案する形で伝える（[[lw-kit-詳細設計-guide]] の「起票時の導線」）。
+guide の存在は、起票して ☔ TODO を書く時に Claude が該当するものの行をコピーする形で伝える（[[lw-kit-詳細設計-guide]] の「起票時の導線」）。
 
 ### Obsidian の扱い
 

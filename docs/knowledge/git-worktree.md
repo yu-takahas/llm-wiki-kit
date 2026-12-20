@@ -4,7 +4,7 @@ tags: [git, worktree, version-control, parallel]
 sources:
   - https://git-scm.com/docs/git-worktree
 created: 2026-05-30
-updated: 2026-05-30
+updated: 2026-12-13
 ---
 
 # git-worktree
@@ -30,6 +30,11 @@ worktree ごとに独立:
 同一ブランチを 2 つの worktree で同時 checkout はできない（`--force` で上書き可だが非推奨）。
 index の整合性を守るための仕様。
 worktree 固有設定は `git config extensions.worktreeConfig true` を有効化したうえで `git config --worktree <key> <value>` で持たせる。
+
+追跡されていないファイル（`node_modules/` 等）は worktree に持ち込まれない。
+新しく切った worktree では、git hook が呼ぶツール（`npx markdownlint-cli2` 等）が起動できず、commit が止まる。
+lint の指摘でなく `signal: abort trap` のように落ちる。
+worktree の中で依存を入れ直すと通る（`npm ci --prefix <worktree> --ignore-scripts` 等）。
 
 ## 主要サブコマンド
 
@@ -67,8 +72,10 @@ git worktree を並列開発に使うときコミュニティで定着してい�
 - 取り込む前に `git merge-tree --write-tree <統合先> <worktree-branch>` で衝突を予測できる。exit 0 かつ衝突マーカーが出なければ自動マージで済む。
 - 衝突が出るのは両レーンが触った同じファイルだけ。レーン設計で被りを避けていれば統合はほぼ自動で済む。
 - 統合後の片付けは `git worktree remove <path>` + `git branch -d <branch>` の 2 つ。ただし自分がいま入っている worktree は remove できない（その worktree が cwd になっているため）。close は本体か別の worktree から行う。
+  git が無視するファイル（`node_modules/` 等）だけが残っている worktree は、`-f` を付けずに remove できる。
+  PR を remote で merge commit で取り込んだ場合は、本体の統合先を `git pull --ff-only` で remote に合わせてから `git branch -d` すると通った（合わせずに消した場合の挙動は未確認）。
 
-llm-wiki の SSOT（`log.md` を `merge=union`、`index.md` は手で見る）まわりの扱いは [[Claude-Code並列セッション運用]] の「llm-wiki での適用」を参照。
+llm-wiki の SSOT（`index.md` は統合時に手で見る）まわりの扱いは [[Claude-Code並列セッション運用]] の「llm-wiki での適用」を参照。
 
 ## worktree の繋がりと保守
 

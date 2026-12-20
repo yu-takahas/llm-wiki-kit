@@ -398,7 +398,6 @@ llm-wiki は wiki.md の auto load で代替できるので不要。
 - **Iron Laws** → llm-wiki の SCHEMA に組み込む候補（[[lw-kit-詳細設計-rules]] schema 設計）
 - **SessionStart 自動 ingest** → `00_issues/` の hot droplet 自動列挙の hook 設計参考
 - **`<EXTREMELY_IMPORTANT>` injection** → SessionStart で loader skill を inject する手法、llm-wiki の skill 拡張で活用可
-- **JSONL append-only ログ** → [[lw-kit-詳細設計-log-index]] の append-only ルールの根拠
 - **deterministic ladder** → `/wiki-query` skill の閾値ベース分岐の手本
 - **`_index.md` per-directory** → llm-wiki のサブディレクトリ運用との相性が良い（[[wiki-skills]] のフラット運用との折衷）
 - **`raw-staging/` 経由の atomic rename + manifest lock** → 並列 ingest 時の安全性
@@ -409,13 +408,14 @@ llm-wiki は wiki.md の auto load で代替できるので不要。
 - Bash 主体のインフラが llm-wiki の markdown 中心と合わない（`bin/wiki` CLI、scripts/ 大量）
 - multi-wiki 設計（main + project-per-wiki）は「wiki はプロジェクト単位ではない」llm-wiki の方針と逆行
 - `claude -p` 背景 ingester は llm-wiki の同期型運用に合わない
+- JSONL / markdown の append-only ログは、llm-wiki-kit が `log.md` 自体を置かないので取り入れない（[[lw-kit-詳細設計-index-board]]「log.md を置かない理由」）
 
-Iron Laws の発想と log 設計、SessionStart の loader injection だけ拝借する方針。
+Iron Laws の発想と SessionStart の loader injection だけ拝借する方針。
 
 ## 関連
 
 - [[LLM-Wiki]]: パターン本体
 - Andrej Karpathy: 提唱者
 - [[lw-kit-詳細設計-rules]]: 部分輸入候補
-- [[lw-kit-詳細設計-log-index]]: JSONL append-only の参考
+- [[lw-kit-詳細設計-index-board]]: `log.md` を置かない理由
 - [[wiki-skills]] / [[claude-obsidian]] / [[llmwiki]]: 同パターンの別実装

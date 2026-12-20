@@ -4,12 +4,13 @@ tags: [llm-wiki-kit, render, skill-design, synthesis]
 sources:
   - "[[LLM-Wiki-ingest-skillのパターン]]"
   - "[[Claude-Code-Skillの書き方]]"
-  - "[[lw-kit-詳細設計-log-index]]"
+  - "[[lw-kit-詳細設計-index-board]]"
   - "[[プロンプト設計原則]]"
   - "[[lw-kit-詳細設計-issue]]"
+  - "[[ハーネスの刈り込み]]"
   - conversation
 created: 2026-05-16
-updated: 2026-11-27
+updated: 2026-12-18
 ---
 
 # llm-wiki-kit の render skill 設計
@@ -18,7 +19,7 @@ llm-wiki-kit の `/lw-render` skill（raw → wiki に render する動作を自
 横断パターンは [[LLM-Wiki-ingest-skillのパターン]]、SKILL.md 一般論は [[Claude-Code-Skillの書き方]] を参照。
 
 **本ページは決定根拠のみを持つ。**
-Process の手順・定型句・数値閾値・よくあるミスと言い訳対戦表の項目は `templates/.claude/skills/lw-render/SKILL.md` が正本で、本ページに写さない。
+Process の手順・定型句・数値閾値は `templates/.claude/skills/lw-render/SKILL.md` が正本で、本ページに写さない。
 
 各設計判断の上位原則は [[プロンプト設計原則]] にまとめてあり、本ページの各節では該当する原則への `[[link]]` で根拠を示す。
 
@@ -62,8 +63,8 @@ skill 名だけでなく動作概念としても「render」を使う（`/lw-ren
 
 根拠:
 
-- render は 1 回で 5-10 ページを書き換える副作用の大きい操作で、議論ステップ / 矛盾保持 / バックリンク走査すべてがユーザーの判断を前提にしている
-- raw ファイルを開いただけで自発起動すると、言い訳対戦表で抑止しているはずの「とりあえず render」が逆方向から発生する
+- render は 1 回で複数の page を書き換える副作用の大きい操作で、議論ステップ / 矛盾保持 / バックリンク走査すべてがユーザーの判断を前提にしている
+- raw ファイルを開いただけで自発起動すると、ユーザーが render すると決めていない raw を元に、wiki / project の page の書き換えが走る
 - 副次効果として description（~200 char 前後）が常時 context に積まれなくなる
 - 対比: 同様の「特定タイミングで必ず実行」要件は [[Claude-Code-Hook]] で扱う（LLM を介さない決定論的処理）。render は「対話 + ユーザーの判断」が必須なので Hook ではなく手動起動が筋
 
@@ -74,23 +75,22 @@ skill 名だけでなく動作概念としても「render」を使う（`/lw-ren
 最小権限の原則([[Claude-Code-Skillの書き方]]「allowed-tools」セクション)に従い、Process で実際に必要なものに絞っている。
 汎用 `Bash` は使わない(`rm` / `mv` / `git` 等まで暗黙に許可されてしまう)。
 `Bash(wc:*)` を入れた理由: 本文長 / 行数は Read 後の文字列計測でも代替可だが、`wc` の方が確定的で実装が短い。
-`Bash(tail:*)` を入れた理由: Process 9 の log.md 追記が append-only で、rule が追記前の末尾確認を要求する。log.md は数千エントリまで育つので Read で全体を読む代替は重い。
 具体的な用途は SKILL.md を参照。
 
 ## SKILL.md の構造設計
 
-セクション順序は 言い訳対戦表(skip 抑止) → 事前条件(停止判定) → Process(実行) → 参照節 の認知順序に沿わせる。
-複数の step から使われる判断基準（生成パターン / 数値閾値）と、完了後に見るチェック（よくあるミス）は Process の外に出し、step からは名前で参照させる。
+セクション順序は 事前条件(停止判定) → Process(実行) → 参照節 の認知順序に沿わせる。
+複数の step から使われる判断基準（生成パターン / 数値閾値）は Process の外に出し、step からは名前で参照させる。
 step の中に基準を埋めると、前方 / 後方参照が発生して読む順序が崩れる。
-[[Lost-in-the-Middle]] のサンドイッチ戦略(先頭と末尾に重要情報、本文中央に手順) + [[Chain-of-Thought]] のスキャフォールディング(9 ステップへの分解)に基づく。
+手順をステップに分けるのは [[Chain-of-Thought]] のスキャフォールディング（ステップへの分解）に基づく。
 実際の並びは SKILL.md が正本。
 
 `description` は third person の action description で書く（Anthropic 公式 best practice の "Always write in third person" に準拠）。
 [[CO-STAR]] の Response(出力形式) + Audience(受け手) 設計の skill 版で、Audience は「raw を render しようとしているユーザー」。
 description に載せるのは起動判断に要る情報だけで、命令は本文側に書く。
 
-事前条件を Process の手前に置くのは [[赤ずきんの原則]] の「停止条件を明示する」の skill 化。
-条件を満たさなければ Process に入らせない。
+事前条件を Process の手前に置くのは、満たせなければ書き始めない条件を手順より前に読ませるため。
+書いた後に条件の不足に気づくと、書いた page を巻き戻すことになる。
 
 ## 議論ステップの設計
 
@@ -110,15 +110,15 @@ raw に明示されていない上位概念を entity 化する場合も、こ�
 採用したら公式ドキュメント等で内容を調べてから書く。
 推測で本文を書くと、raw にも一次情報にも根拠がない記述が wiki に入る。
 
-## log / index を skill 側で更新する理由
+## index を skill 側で更新する理由
 
-render 完了後、同じセッションで log.md / index.md を更新する。
-ユーザーの指示を待たず、CLAUDE.md のターン終了前セルフチェック準拠で追記する。
+render 完了後、同じセッションで index.md を更新する。
+ユーザーの指示を待たず、CLAUDE.md のターン終了前セルフチェック準拠で更新する。
 
 同タイミングで case root(`40_project/<案件>/<案件>.md`)の「関連 raw」セクションの状態ラベルも切り替える。
 
-当初は「skill は log.md / index.md に触らない、lead が自走更新する」と書いていた。
-当時の用語集の `lead` はメインの Claude Code セッションを指していたが、この表現が「ユーザーが更新する」と読まれ、render 後に log / index が更新されない事故が起きた。
+当初は「skill は当時あった log.md と index.md に触らない、lead が自走更新する」と書いていた。
+当時の用語集の `lead` はメインの Claude Code セッションを指していたが、この表現が「ユーザーが更新する」と読まれ、render 後に index が更新されない事故が起きた。
 更新の責務は CLAUDE.md のターン終了前セルフチェックが持っており、[[lw-kit-スキル設計-lw-commit]] のステップ 2 も同じ立場を取る。
 
 ## 引用は frontmatter sources で完結させる
@@ -137,8 +137,8 @@ render 完了後、同じセッションで log.md / index.md を更新する。
 
 - 本文長下限: [[karpathy-wiki]] の `chat-only` floor 準拠
 - ページ分割: [[karpathy-wiki]] 準拠 + [[Progressive-Disclosure]]
-- 波及範囲: llm-wiki-kit はフラット運用なので [[claude-obsidian]] より少なめに取る。render で新規作成 / 編集される wiki page の合計(backlink 化は含めない)
-- backlink 走査前 grep: 閾値ではなく必須動作。「省略可」の選択肢を作らない
+- 波及範囲: llm-wiki-kit はフラット運用なので [[claude-obsidian]] より少なめに取る
+- backlink 走査前 grep: 閾値ではなく、毎回走らせる手順
 
 ## entity の参照セクションに粒度ガイドが要る理由
 
@@ -162,15 +162,18 @@ WebSearch は補完で、検索結果が古いままインデックスされて�
 user 訂正で raw を採用した。
 この事例は wiki 側に痕跡が残らないので設計書が持つ。
 
-## よくあるミス / 言い訳対戦表の上位原則
+## 規約の上位原則
 
-項目そのものは SKILL.md が正本。
-各項目が存在する理由の上位原則を設計書が持つ。
+規約そのものは SKILL.md の Process が正本。
+各規約が存在する理由の上位原則を設計書が持つ。
 
-- 「書く前に読む」「既存に追加(時系列追記しない)」は [[赤ずきんの原則]]「7 つの実践ガイドライン」セクションの 1 番目「既知の形式を模倣する」の render 適用。既存 page の構造を読まずに上書きすると、訓練データの「道」から外れた形式になる
-- 「矛盾保持(解消しない)」は両方残して別タイミングの解決に委ねる方針。render 中に解決すると、判断材料が揃っていない状態で片方を消すことになる
-- 「バックリンク走査必須」は [[Lost-in-the-Middle]] の context 中央劣化を補完する構造的検査。新出 entity を本文中央で言及した既存 page は LLM の注意から漏れやすいため、grep で機械的に拾う
-- 「言い訳対戦表」は [[Self-Refine]] のメタトリガー設計の起動前版(Process に入る前に skip したい誘惑を自己抑止)
+言い訳対戦表（skip の誘惑への反論）とよくあるミスは置かない。
+どちらも Process の手順を裏返して同じ規約をもう一度書く形で、[[ハーネスの刈り込み]] の外す側に当たる。
+Process 5 の「一次ソースを Read してから書く」「source page だけで終えない」は、Process にも常時ロードされる層（CLAUDE.md の文書規約、Edit ツールが Read を先に求める制約）にも無いので、手順として置いている。
+
+- Process 5 の「既存セクションの該当箇所に追記し、時系列追記しない」は [[赤ずきんの原則]]「7 つの実践ガイドライン」セクションの 1 番目「既知の形式を模倣する」の render 適用。既存 page の構造を読まずに書き足すと、訓練データの「道」から外れた形式になる
+- Process 6 の矛盾保持（解消しない）は、両方残して別タイミングの解決に委ねる方針。render 中に解決すると、判断材料が揃っていない状態で片方を消すことになる
+- Process 7 のバックリンク走査は、render の対象外の既存 page が context に無いことを補う検査。新出の名前に言及した既存 page は、検索でしか拾えない
 
 ## 生成パターンの判断軸
 
@@ -204,26 +207,26 @@ skill が触らないのは raw 元ファイルのみ。
 
 新 entity 群（[[Dynamic-Context-Injection]] / [[context-fork]] / [[Sub-Agent]] / [[Claude-Code-Hook]]）について、render skill では採用しなかった理由を記録する。
 
-| 機能                          | 不採用理由                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [[Dynamic-Context-Injection]] | raw は path 引数で指定、起動時の動的シェル実行は不要。`!`ls 10_raw/`` 等のメニュー化案も考えられるが、議論ステップでユーザーが明示指定する設計なので冗長     |
-| [[context-fork]]              | 議論ステップでユーザーとの対話が必須、fork すると親会話履歴を失って対話が成立しない。inline 実行が前提                                                       |
-| [[Sub-Agent]]                 | 矛盾保持判断 / バックリンク per-file 確認は Claude 自身が担う、Sub Agent に委譲すると判断ループが分断される。空 context Sub Agent も会話履歴を失うので不可   |
-| [[Claude-Code-Hook]]          | enforcement が必要なら検討余地あり（`PostToolUse` で log.md 自動追記 / `Stop` で影響範囲レポート差し込み等）、現状は手動のユーザー確認に集中。将来の拡張候補 |
+| 機能                          | 不採用理由                                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [[Dynamic-Context-Injection]] | raw は path 引数で指定、起動時の動的シェル実行は不要。`!`ls 10_raw/`` 等のメニュー化案も考えられるが、議論ステップでユーザーが明示指定する設計なので冗長   |
+| [[context-fork]]              | 議論ステップでユーザーとの対話が必須、fork すると親会話履歴を失って対話が成立しない。inline 実行が前提                                                     |
+| [[Sub-Agent]]                 | 矛盾保持判断 / バックリンク per-file 確認は Claude 自身が担う、Sub Agent に委譲すると判断ループが分断される。空 context Sub Agent も会話履歴を失うので不可 |
+| [[Claude-Code-Hook]]          | enforcement が必要なら検討余地あり（`Stop` で影響範囲レポート差し込み等）、現状は手動のユーザー確認に集中。将来の拡張候補                                  |
 
 ## 保守規律
 
-- ミスドリブン更新(Boris-Cherny 方式): 試運転で見つかった失敗は SKILL.md のよくあるミス / 言い訳対戦表に追記し、設計書には上位原則のみ反映する
-- 本設計書と SKILL.md の同期: 具体値(数値閾値 / よくあるミス / 言い訳対戦表 / 議論ステップ定型句)の正本は SKILL.md。設計書は why のみ。具体値のみの変更なら設計書は触らない
+- ミスドリブン更新(Boris-Cherny 方式): 試運転で見つかった失敗は SKILL.md の該当ステップに溶かし込み、設計書には上位原則のみ反映する
+- 本設計書と SKILL.md の同期: 具体値(数値閾値 / 議論ステップ定型句)の正本は SKILL.md。設計書は why のみ。具体値のみの変更なら設計書は触らない
 
 ## 関連
 
-- [[LLM-Wiki-ingest-skillのパターン]] — 4 実装横断のパターン。本設計はこの 12 要件を出発点にした
+- [[LLM-Wiki-ingest-skillのパターン]] — 4 実装横断のパターン。本設計はこの 12 要件を出発点にした（要件 9・10 のよくあるミスと言い訳対戦表は採らない）
 - [[Claude-Code-Skillの書き方]] — SKILL.md 一般論
-- [[lw-kit-詳細設計-log-index]] — log / index 更新トリガー
+- [[lw-kit-詳細設計-index-board]] — index 更新トリガー
 - [[lw-kit-詳細設計-issue]] — issue から永続知識を wiki へ移す動線の出発点
 - [[プロンプト設計原則]] — 本設計書の各判断の上位原則
-- [[赤ずきんの原則]] / [[Lost-in-the-Middle]] / [[Chain-of-Thought]] / [[Self-Refine]] / [[CO-STAR]] / Boris-Cherny / [[Progressive-Disclosure]] — 設計判断の根拠（個別 entity）
+- [[赤ずきんの原則]] / [[Chain-of-Thought]] / [[CO-STAR]] / [[Progressive-Disclosure]] / [[ハーネスの刈り込み]] — 設計判断の根拠（個別 entity）
 - [[Claude-Code-Hook]] / [[Sub-Agent]] / [[context-fork]] / [[Dynamic-Context-Injection]] — 採用しなかった機能（「採用しなかった機能」セクション参照）
-- [[lw-kit-詳細設計-rules]] — rules の構成（wiki / wiki / project / issue / pre-flight の設計・運用・改訂の起点）
+- [[lw-kit-詳細設計-rules]] — rules の構成（wiki / wiki-style / project / issue / pre-flight の設計・運用・改訂の起点）
 - [[lw-kit-アーキテクチャ設計]] — skill 群全体での位置づけ（wiki render ファミリー）

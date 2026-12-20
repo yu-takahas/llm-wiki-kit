@@ -15,9 +15,9 @@ cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 # alias [[name|display]] と anchor [[name#section]] は [[name]] に正規化してから抽出する。
 # ルート直下のメタファイルも抽出元に含める（index 委譲方針: index.md からのリンクも
 # inbound として数え、orphan = index にも載っていない page とする。index.md 内の
-# broken link 検出も兼ねる）。log.md だけは追記専用の履歴で旧名 link が残るため除外。
+# broken link 検出も兼ねる）。
 { find 30_wiki 40_project 00_issues .claude 20_library 50_feedback -name "*.md" -type f -not -path '*/.obsidian/*' -print0; \
-  find . -maxdepth 1 -name "*.md" -type f ! -name "log.md" -print0; } \
+  find . -maxdepth 1 -name "*.md" -type f -print0; } \
   | xargs -0 awk '
     FNR==1 { in_fence = 0 }
     /^```/ { in_fence = !in_fence; next }

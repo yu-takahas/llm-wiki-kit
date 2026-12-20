@@ -16,7 +16,7 @@
 
 ライフサイクル: `10_raw/` → `30_wiki/`（汎用）または `40_project/<案件>/`（案件固有）
 `90_reports/weekly/` に入るのは wiki page ではなく盤面のタスク（`1_issues.md` / `2_done.md` / `0_icebox.md` から週次で移す）。
-ルート: `index.md`（wiki カタログ）/ `log.md`（操作履歴）/ `0_icebox.md`（ICEBOX）/ `1_issues.md`（WIP / TODO）/ `2_done.md`（FIXED / FADED）
+ルート: `index.md`（wiki カタログ）/ `0_icebox.md`（ICEBOX）/ `1_issues.md`（WIP / TODO）/ `2_done.md`（FIXED / FADED）
 
 ## llm-wiki-kit への参照
 
@@ -55,23 +55,18 @@ kit を削除した場合は設計書を辿れなくなるだけで、ワーク�
 終わったら結果から書く。
 1 文目が「何が起きたか」「何が分かったか」に答え、詳細はその後に置く。
 
-## log / index
+## index
 
-ファイルの作成・編集・移動・削除を行ったら、`log.md` に 1 行追記する（対象は wiki page / issue の状態 / 設定ファイル）。
-調査・読解だけで成果物が動いていない回は書かない。
-エントリは編集回数でなく成果物の変化で数える（1 セッション内で同じファイルを何度も編集しても 1 行にまとめる）。
-`30_wiki/` / `40_project/` の page 増減・rename 時は `index.md`、`00_issues/` の出入り時は `1_issues.md` / `2_done.md` も更新する。
-記入時の具体は `.claude/rules/log-index.md` が正本。
-追記は Edit で行い、`cat >>` 等の Bash で書かない（Read が先行しないと上記 rule がロードされず、末尾確認の手順も実行されない）。
+`30_wiki/` / `40_project/` の page 増減・rename 時は `index.md`、`00_issues/` の出入り時は `1_issues.md` / `2_done.md` を更新する。
+記入時の具体は `.claude/rules/index-board.md` が正本。
+更新は Edit で行い、Bash で書かない（Read が先行しないと上記 rule がロードされない）。
 
 ### ターン終了前セルフチェック
 
-ユーザー報告を返す前に必ず確認する:
+ユーザー報告を返す前に確認する:
 
-- このターンでファイルを作成・編集・移動・削除していれば `log.md` に記録されているか（編集回数でなく変化の単位で数える）
-- `log.md` に追記した説明が、他の正本の内容の写しになっていないか（基準は `.claude/rules/log-index.md`「説明カラム」）
 - page の増減 / rename があれば `index.md`、issue の出入りがあれば `1_issues.md` / `2_done.md` も更新したか
-- 未記録があれば、いまここで追記してから報告
+- 未更新があれば、いまここで更新してから報告
 
 ## 文書規約
 
@@ -101,5 +96,5 @@ kit を削除した場合は設計書を辿れなくなるだけで、ワーク�
   - 案件・シリーズ主導の作業 → その案件 / シリーズのサブディレクトリ名（`40_project/<案件>/` 等）。
     過程で `30_wiki/` の汎用 entity を多く触っても、主旨が案件なら案件名を使う（変更数で上書きしない）
   - 汎用作業 → ナンバリングディレクトリ名から数字を落としたもの（例 `30_wiki/<title>.md` → `wiki`、`10_raw/<file>` → `raw`）
-  - ルートファイル（`index.md` / `log.md` 等）→ ワークスペース名
+  - ルートファイル（`index.md` / `1_issues.md` 等）→ ワークスペース名
   - 主旨が判然とせず複数にまたがる時のみ、変更数が最多の project を使う

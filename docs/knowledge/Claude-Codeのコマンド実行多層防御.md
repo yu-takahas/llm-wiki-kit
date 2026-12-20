@@ -3,7 +3,7 @@ type: concept
 tags: [claude-code, security, defense-in-depth, bash, hook]
 sources: []
 created: 2026-05-29
-updated: 2026-07-07
+updated: 2026-12-13
 ---
 
 # Claude-Codeのコマンド実行多層防御
@@ -54,6 +54,11 @@ enforcement を保証する力はなく、意図の共有に留まる（確実�
 `allowed-tools: Bash(rm *)` のようなパターンはコマンドの先頭にマッチするだけで、引数の中身（`-rf /` か `-i ./tmp/x` か）までは区別できない。
 つまり settings.json 単体では「`rm` を許可するが破壊的な `rm` だけ止める」ができない。
 この穴を PreToolUse hook の内容検査が埋める、という分担が多層防御の要になる。
+
+同じ穴は、パッケージのスクリプト経由でも開く。
+テストのために `Bash(bun run *)` を許可すると、`package.json` に後から足した `deploy` のようなスクリプトも確認なしで走る。
+本番へのデプロイのように取り消せず外へ出る操作をスクリプトにする時は、`Bash(bun run deploy*)` を deny に足して、人が打つ時だけ通るようにする。
+deny は allow より先に効くので、`bun run *` の許可を残したまま、その 1 本だけを止められる。
 
 ## llm-wiki での参照
 

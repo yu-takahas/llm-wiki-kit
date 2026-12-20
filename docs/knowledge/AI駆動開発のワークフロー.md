@@ -4,7 +4,7 @@ tags: [AI, 開発手法, TDD, spec-driven, context-engineering]
 sources:
   - web 調査
 created: 2026-07-13
-updated: 2026-07-13
+updated: 2026-12-12
 ---
 
 # AI 駆動開発のワークフロー
@@ -49,6 +49,7 @@ Anthropic 公式の推奨ワークフロー。
 prompt（打ち込む文）だけでなく、AI が読むファイル・従うルール・持つ履歴・使えるツール・プロジェクト構造という情報環境全体を設計する。
 prompt engineering からの転換。
 Claude Code では `CLAUDE.md`（毎回読まれる短い規約）・skills（必要時ロード）・subagents（別 context での調査）がこの手段になる。
+モデルの能力が上がった時に、古いモデル向けに足した指示を外す側の考え方は [[ハーネスの刈り込み]] が扱う。
 
 ## 検証を与える
 

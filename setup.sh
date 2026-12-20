@@ -73,7 +73,7 @@ fi
 cd "$wiki_path"
 
 # --- 日付の placeholder を埋める --------------------------------------------
-# frontmatter の created / updated と log.md の init 行に生成日を入れる。
+# frontmatter の created / updated に生成日を入れる。
 # `.claude/` 配下は skill / rule が frontmatter の書式を `YYYY-MM-DD` で例示して
 # いるだけなので触らない。
 today="$(date +%Y-%m-%d)"
@@ -82,8 +82,6 @@ find . -name "*.md" -not -path "./.claude/*" -not -path "./node_modules/*" -prin
     sed -E "s/^(created|updated): YYYY-MM-DD\$/\1: $today/" "$file" > "$file.tmp"
     mv "$file.tmp" "$file"
   done
-sed "s|^- \[YYYY-MM-DD\] init |- [$today] init |" log.md > log.md.tmp
-mv log.md.tmp log.md
 
 # --- git init -------------------------------------------------------------
 git init
