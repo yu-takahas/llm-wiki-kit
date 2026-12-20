@@ -44,7 +44,7 @@ commit 前に issue を最新化する。
 
 手順:
 
-1. `find 00_issues/ -maxdepth 1 -name "*.md"` で WIP issue を列挙し、worktree 名と会話文脈で今セッションの対象を絞る。絞り込みに迷ったら `grep -rl "<作業対象の語>" 00_issues/` で候補を機械的に引く（`$ARGUMENTS` に commit 範囲のヒントがあればその語を使う）
+1. worktree 名と会話文脈で、今セッションの対象 issue を決める。決めきれない時は `find 00_issues/ 00_issues/.10_todo/ 00_issues/.00_icebox/ -maxdepth 1 -name "*.md"` で閉じていない issue を列挙し、`grep -rl "<作業対象の語>" 00_issues/` で候補を機械的に絞る（`$ARGUMENTS` に commit 範囲のヒントがあればその語を使う）。起票した直後の issue は TODO にいることがあるので、WIP だけを見て決めない
    - ユーザーが複数の issue を名指ししている場合は絞らず、名指しされた各 issue について手順 2 と 3 を繰り返す。推定で複数に広げるのは禁止で、対象が絞れない時はエラーハンドリングのとおり列挙して停止する
 2. 対象 issue で次の 3 つを見る。これ以外は編集しない（その更新で `/lw-update-issue` の手順が書く 🪣 経緯を除く）
    - ☔ TODO: 今セッションで完了した項目を `[x]` にする。この区切りの `- [ ] /lw-commit` 行も含む
