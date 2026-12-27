@@ -111,8 +111,10 @@ Obsidian があれば `[[link]]` を GUI で辿れます。
 
 **issue 管理** — すべての作業を issue の開閉で追う
 
-- `/lw-update-issue` — 進捗・中断点・TODO を issue に書き込む（`--fixed` / `--faded` で閉じるところまで）
+- `/lw-update-issue` — 進捗・中断点・TODO を issue に、会話にしかない知識を page に書き込む（`--tidy` で触った page の構成を見直す。`--fixed` / `--faded` で閉じるところまで）
 - `/lw-commit` — issue を最新化し、`index.md` と盤面を更新して commit する（`--fixed` / `--faded` で閉じるところまで）
+
+`/lw-commit` は page に書き戻さないので、issue を閉じる前に `/lw-update-issue` を打ちます。
 
 **ナレッジ蓄積** — 外部の情報を調べて wiki にする
 

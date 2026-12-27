@@ -7,7 +7,7 @@ sources:
   - "[[lw-kit-詳細設計-CLAUDE.md]]"
   - conversation
 created: 2026-05-25
-updated: 2026-12-18
+updated: 2026-12-27
 ---
 
 # llm-wiki-kit の commit skill 設計
@@ -88,6 +88,8 @@ SKILL.md の `description` は日本語のまま維持する。
 Read / Edit + コマンド単位に絞った Bash。
 Write は持たない（page の新規作成は本 skill の範囲外で、触るのは既存ファイルの編集だけで、新規作成はしない）。
 issue の一巡・状態遷移・add・commit と、日時の実測に要るコマンドだけを個別に許可する。
+`/lw-update-issue` の `touched-pages.mjs` も許可に入れる。
+閉じる時に、行数の増えた page を完了報告に出すのに使う。
 許可リストの具体値は SKILL.md が正本。
 設計書に写すと、SKILL.md 側で増減したときに気づかず乖離する。
 
@@ -196,9 +198,16 @@ SKILL.md 側の対応は「message に手書きしない」。
 page / memory への書き戻しは `/lw-commit` が持たない。
 commit フローは畳む動作だけを持つ。
 
-書き戻しは気づいたその場で行い、閉じる時には済んでいる前提で受ける（`templates/.claude/rules/issue.md`「完了 / 廃棄時の規律」）。
+書き戻しは気づいたその場で行い、会話に残った分は `/lw-update-issue` が拾う。
+閉じる時には済んでいる前提で受ける（`templates/.claude/rules/issue.md`「完了 / 廃棄時の規律」）。
 以前は振り返り専用の skill（`/lw-retro`）に寄せていたが、起動が途絶え、書き戻しは作業中の書き込みと `/lw-fix-review` の知見の蓄積が担っていたので、skill を廃止した。
 commit の側から書き戻しを促す仕組みは置かない（促すと、探索の所作が活用フローに引き戻されて exploration collapse が再発する）。
+
+完了報告に、書いていない候補の名前と、行数の増えた page を出すのは、この「促す仕組み」に当たらない。
+候補は、未反映の issue を更新する手順の中で既に挙がったもので、報告のために新しく探さない。
+page の列挙はスクリプトの出力を写すだけで、見直すかどうかを判定しない。
+どちらも commit を止めず、書くか見直すかはユーザーが決める。
+出さずに閉じると、page に書かなかったことにユーザーが気づく機会が無くなる。
 
 ステップ 1 が issue を更新することはこれと衝突しない。
 持たないのは page / memory への書き戻しで、issue の最新化は commit フローが元から持つ責務にあたる。
@@ -217,7 +226,8 @@ issue は今回の commit が何をしたかの記録なので中に入り、pag
 ### 盤面の転記は commit 側に残す
 
 `1_issues.md` / `2_done.md` への転記は `/lw-commit` が持ち、`/lw-update-issue` には持たせない。
-`/lw-update-issue` の「対象 issue 以外のファイルに触らない」は更新フローを閉じるための不変条件で、盤面を触らせると崩れる。
+盤面は issue の状態の写しなので、状態が確定する commit の単位でまとめて写す。
+`/lw-update-issue` は 1 つの commit までに何度も起動されるので、そちらにも持たせると、同じ行を書く場所が 2 つになる。
 
 副作用として、`/lw-update-issue` で状態遷移だけを指示した場合、盤面と issue の状態が一時的にずれる。
 ステップ 1 の手順 4 が `git status` の未 commit 差分から閉じられた issue を拾って転記するので、次の `/lw-commit` で解消する。
