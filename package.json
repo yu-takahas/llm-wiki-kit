@@ -6,6 +6,7 @@
     "format:fix": "prettier --write . --log-level warn",
     "lint:md": "markdownlint-cli2 '**/*.md'",
     "lint:md:fix": "markdownlint-cli2 --fix '**/*.md'",
+    "test": "node --test tests/",
     "prepare": "lefthook install"
   },
   "devDependencies": {
