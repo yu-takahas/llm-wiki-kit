@@ -5,7 +5,7 @@ sources:
   - "[[git-worktree]]"
   - https://code.claude.com/docs/en/worktrees
 created: 2026-05-30
-updated: 2026-12-13
+updated: 2026-12-27
 ---
 
 # Claude-Code並列セッション運用
@@ -52,7 +52,9 @@ worktree の外（scratchpad 等）に `cd` してから実行した場合は、
 本体の checkout を対象にする git は、`cd <本体> && git …` でも `git -C <本体> …` でも拒否された。
 ユーザーが `!` を付けて打った同じコマンドにも、同じ検査がかかって拒否された。
 worktree の中から本体のブランチを読むだけのコマンド（`git log main` / `git show main:<path>` / `git merge-tree --write-tree main HEAD`）は通る。
-統合先への merge は、隔離されていない別のターミナルで打つ。
+統合先への merge は、隔離されていない別のターミナルで打つか、session を worktree から出してから打つ。
+会話の途中で `EnterWorktree` を使って入った worktree なら、`ExitWorktree` を `keep` で呼ぶと、worktree とブランチを残したまま元のディレクトリに戻る。
+戻った後は、同じ session から本体の git を操作できた。
 
 add-dir で足した別のリポジトリを対象にする git は、`git -C <別リポジトリ> …` を 1 呼び出しに 1 コマンドで打つと通った（`status` / `diff` / `worktree add` / `apply` / `restore`）。
 同じ git を `cd` やほかのコマンドと 1 行につないだ形は、検査で確かめきれないとして拒否された。
