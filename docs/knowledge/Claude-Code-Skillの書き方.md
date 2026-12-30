@@ -15,7 +15,7 @@ sources:
   - https://code.claude.com/docs/en/tools-reference
   - https://github.com/anthropics/claude-code/issues/52121#issuecomment-5305265243
 created: 2026-02-11
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 # Claude Code Skill の書き方
@@ -498,6 +498,11 @@ the user, so it only needs the essentials.
 ```
 
 Claude Code 組み込みの Plan agent のシステムプロンプトは、末尾に必ず `### Critical Files for Implementation` + ファイルリストを出力させている。
+
+ユーザーに判断を求める項目は、「あれば添える」でなく、無い時も「なし」と件数を出す形にする。
+「あれば添える」だと、本当に無かったのか、途中で落ちたのかが報告から分からない。
+`lw-update-issue` の `--tidy` では、subagent が挙げた食い違いが、報告に出ないまま落ちた。
+走査した証拠として「該当なし」を書かせるのとは目的が違い、前の工程から渡された件数と突き合わせられるようにするための行にあたる。
 
 ### ツールの使い分けを明示する
 
