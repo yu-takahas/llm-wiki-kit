@@ -13,6 +13,8 @@
       "Bash(git mv:*)",
       "Bash(git status:*)",
       "Bash(git check-ignore:*)",
+      "Bash(node .claude/skills/lw-update-issue/scripts/touched-pages.mjs:*)",
+      "Bash(node .claude/skills/lw-update-issue/scripts/lost-lines.mjs:*)",
       "Bash(npm run:*)",
       "Bash(npx prettier:*)",
       "Bash(npx markdownlint-cli2:*)"

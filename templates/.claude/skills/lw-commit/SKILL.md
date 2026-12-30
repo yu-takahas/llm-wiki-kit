@@ -14,6 +14,7 @@ allowed-tools:
     "Bash(grep:*)",
     "Bash(find:*)",
     "Bash(LANG=ja_JP.UTF-8 date:*)",
+    "Bash(node .claude/skills/lw-update-issue/scripts/touched-pages.mjs:*)",
   ]
 disable-model-invocation: true
 ---
@@ -48,12 +49,13 @@ commit 前に issue を最新化する。
    - ユーザーが複数の issue を名指ししている場合は絞らず、名指しされた各 issue について手順 2 と 3 を繰り返す。推定で複数に広げるのは禁止で、対象が絞れない時はエラーハンドリングのとおり列挙して停止する
 2. 対象 issue で次の 3 つを見る。これ以外は編集しない（その更新で `/lw-update-issue` の手順が書く 🪣 経緯を除く）
    - ☔ TODO: 今セッションで完了した項目を `[x]` にする。この区切りの `- [ ] /lw-commit` 行も含む。区切りの作業行がまだ残っている時の commit は途中の commit なので、終端の `/lw-commit` 行は `[ ]` のまま残す（区切りの終わりは `.claude/rules/issue.md`「いつ書くか」が定める）
-   - 💧 進行中 / 🌂 中断点: 今セッションの作業を反映しているか。未反映なら `/lw-update-issue` の手順に従って更新する。従うのはステップ 1〜7 まで（状態遷移は下の 3 が行い、報告は完了報告に含める）
+   - 💧 進行中 / 🌂 中断点: 今セッションの作業を反映しているか。未反映なら `/lw-update-issue` の手順に従って更新する。従うのはステップ 1〜7 までで、page には書かない（状態遷移は下の 3 が行い、報告は完了報告に含める）
    - 状態遷移: `$ARGUMENTS` に `--fixed` / `--faded`（または同義の自然文）があれば実行する。無ければしない
 3. 状態遷移を指示されていれば、`.claude/rules/issue.md`「FIXED / FADED 化時の終端形」に従って 4 セクションを書き換えてから `git mv` する。書き戻しの要否はここで判断しない（冒頭のとおり）
    - `find 00_issues/ -name "<name>.md"` で対象の現在のパスを取る（タイトルは全体で一意なので 1 件に決まる）。移動元を `00_issues/<name>.md` と決め打ちしない。FADED はどの状態からでも遷移でき、対象が `.10_todo/` / `.00_icebox/` にいることがある
    - FIXED → `git mv <find の出力> 00_issues/.90_fixed/`
    - FADED → `git mv <find の出力> 00_issues/.99_faded/`
+   - mv したら `node .claude/skills/lw-update-issue/scripts/touched-pages.mjs <name>` で触った page を列挙し、追加行数（出力の 1 列目）が 100 行以上の page を完了報告に出す。🪣 に「[[<page>]] の見直し」の行があり、追加行数がその行と同じ page は除く。前段の `/lw-update-issue` が閉じた issue は、そちらで報告済みなので列挙しない
 4. `git status --short 00_issues/ | grep -E "\.(90_fixed|99_faded)/"` で、この commit 範囲で閉じられた issue を拾う。前段の `/lw-update-issue --fixed` が mv したものと、この実行の 3 で mv したものが両方出る（`git mv` なら `R` 行、手動 `mv` なら `??` 行）。そのうえで状態が確定しているものを `1_issues.md` / `2_done.md` に転記する
    - TODO を全 `[x]` にした（全完了）→ `1_issues.md` の対応行も `[x]` に
    - FIXED 化した（`.90_fixed/` に出た）→ `1_issues.md` から該当行を削除 + `2_done.md` FIXED セクションに追記
@@ -90,6 +92,20 @@ message は `.claude/CLAUDE.md`「Git」セクションの形式で、本文も�
 
 commit 後、3 ステップの結果を 1 行にまとめて完了報告を 1 回出す（例: 「issue 最新化: 済み / index: 更新 / commit: `<hash>` `<message>`」）。
 
+その下に、次のうち当てはまる行だけを足す。
+
+```text
+書いていないもの: <候補> — <page に書いていない理由と、書き先の案>。🪣: <書いた / 書かない理由>
+落としたもの: <候補> — <理由>
+該当なし: <候補が無かった分類>
+増えた page: [[<page>]]（+<行数> 行）。構成を見直すなら `/lw-update-issue --tidy <page>`
+会話の途中で要約が入ったため、それより前の分は要約に残ったものしか拾えていない
+```
+
+「増えた page」以外の行は、ステップ 1 で未反映の issue を更新した時だけ出る。
+どの候補を出すかは `/lw-update-issue` の SKILL.md「起動せずに Read して使う時」が持つ。
+「増えた page」は、ステップ 1 の手順 3 で閉じた時だけ出る。
+
 ## エラーハンドリング
 
 | ケース                                | 方針                                                                                                                                       |
@@ -99,6 +115,7 @@ commit 後、3 ステップの結果を 1 行にまとめて完了報告を 1 �
 | 対象 issue が複数あって絞れない       | 候補を列挙してユーザーに選択を促す。状態遷移の指示がある場合は特に、推定で閉じない                                                         |
 | `git mv` が not under version control | 起票直後の issue はまだ追跡されていない。`git add <path>` してから `git mv` を再実行する                                                   |
 | `git add` が pathspec did not match   | mv 済みの issue の旧パスを列挙している。旧パスを外して新パスだけで再実行する                                                               |
+| `touched-pages.mjs` が失敗する        | ワークスペースの根で実行しているかを確かめて 1 回だけやり直す。それでも失敗したら列挙を飛ばし、理由を完了報告に出す。commit は止めない     |
 | markdownlint エラー（commit 時 hook） | hook が commit を止める。対象が冒頭の触ってよい範囲なら修正 → 再 add → 再 commit。それ以外のファイルならエラー箇所を提示してユーザーに渡す |
 
 リトライ / 自動回復は持たない（ユーザー投げで十分）。

@@ -4,8 +4,9 @@ tags: [claude-code, worktree, parallel-session, git, operations]
 sources:
   - "[[git-worktree]]"
   - https://code.claude.com/docs/en/worktrees
+  - conversation
 created: 2026-05-30
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Claude-Code並列セッション運用
@@ -59,6 +60,13 @@ worktree の中から本体のブランチを読むだけのコマンド（`git 
 add-dir で足した別のリポジトリを対象にする git は、`git -C <別リポジトリ> …` を 1 呼び出しに 1 コマンドで打つと通った（`status` / `diff` / `worktree add` / `apply` / `restore`）。
 同じ git を `cd` やほかのコマンドと 1 行につないだ形は、検査で確かめきれないとして拒否された。
 別のリポジトリにも worktree を切って作業できるので、kit のような別リポジトリの変更も本体の作業ツリーを汚さずに進められる。
+
+### 途中で worktree に移っても、skill は始めた場所の版が動く
+
+本体で始めて途中から worktree に移った session で project の skill を起動すると、worktree でなく本体の `SKILL.md` が読み込まれた（2 つの session で確認）。
+worktree で直している skill を試すには、本体に取り込んでから起動する。
+どの版が動いたかは、skill の冒頭に出る `Base directory` のパスで分かる。
+worktree で始めた session で worktree の版が読み込まれるかは未確認。
 
 ### cleanup の挙動
 
@@ -124,6 +132,8 @@ SSOT ファイルの衝突耐性は性質によって分かれる。
 本体の未 commit を stash してから merge し、pop で戻すと通る。
 worktree は `HEAD` から fresh checkout されるので、untracked / 未 commit の素材（`/lw-render` 対象の raw 等）は worktree に来ない。
 並列レーンに渡したい変更は先に commit してから worktree を切る。
+本体で書いた未 commit の変更を既にある worktree へ移す時は、worktree を `git merge --ff-only <統合先>` で本体の commit にそろえてから、対象のファイルを指定した `git diff` の出力を `git apply` で当て、未追跡のファイルは `cp` する。
+両方の中身が一致したのを `cmp` で確かめてから本体側を戻すと、別の session の変更を巻き込まずに移せた。
 依存物コピーの観点では llm-wiki は `.env` 等の untracked 設定が薄く、`.worktreeinclude` の活用余地は少ない。
 
 統合後の後片付けは `git worktree remove` で行う（llm-wiki は merge commit で統合する。PR 単位の区切りが log に残る）。

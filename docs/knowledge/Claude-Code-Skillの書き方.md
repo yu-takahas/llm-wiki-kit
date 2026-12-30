@@ -15,7 +15,7 @@ sources:
   - https://code.claude.com/docs/en/tools-reference
   - https://github.com/anthropics/claude-code/issues/52121#issuecomment-5305265243
 created: 2026-02-11
-updated: 2026-12-18
+updated: 2026-12-31
 ---
 
 # Claude Code Skill の書き方
@@ -214,6 +214,8 @@ context に積まれない以上、description を英語化する実利もない
 ## allowed-tools
 
 `allowed-tools` は、skill の起動中に確認なしで使えるツールの事前許可で、使えるツールを制限するものではない。
+許可は、skill を起動したターンが終わり、ユーザーが次の発言をした時点で切れる（公式の skills の文書）。
+骨子を見せて返事を待つような skill で、返事の後に使うコマンドは、`settings.json` の `permissions.allow` に置く。
 列挙しなかったツールも、permission settings に従って呼べる。
 列挙から外しても、確認が出るのは permission mode が確認を出す設定の時だけになる。
 auto mode では、allow / ask / deny の規則に当たらないコマンドを分類器が判定し、通常の `git commit` のような操作は確認なしで通る。
@@ -496,6 +498,11 @@ the user, so it only needs the essentials.
 ```
 
 Claude Code 組み込みの Plan agent のシステムプロンプトは、末尾に必ず `### Critical Files for Implementation` + ファイルリストを出力させている。
+
+ユーザーに判断を求める項目は、「あれば添える」でなく、無い時も「なし」と件数を出す形にする。
+「あれば添える」だと、本当に無かったのか、途中で落ちたのかが報告から分からない。
+`lw-update-issue` の `--tidy` では、subagent が挙げた食い違いが、報告に出ないまま落ちた。
+走査した証拠として「該当なし」を書かせるのとは目的が違い、前の工程から渡された件数と突き合わせられるようにするための行にあたる。
 
 ### ツールの使い分けを明示する
 
